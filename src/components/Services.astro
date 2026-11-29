@@ -1,67 +1,276 @@
 ---
-import { services } from '../data/site';
+import { services, terms, tierMessage, whatsappLink } from '../data/site';
 ---
 
 <section id="services" class="wrap services" aria-labelledby="services-title">
-  <h2 id="services-title" class="h2">For small businesses, the same care at a small-business price</h2>
-  <ul>
+  <div class="sechead">
+    <h2 id="services-title" class="h2">Work with me</h2>
+    <p class="note">Fixed prices in USD, agreed in writing before I start</p>
+  </div>
+
+  <fieldset data-tiers>
+    <legend class="sr-only">Choose a package to mention in your message</legend>
     {
-      services.map((s) => (
-        <li>
+      services.map((s, i) => (
+        <div class="tier">
+          {/* The whole row selects the package. */}
+          <label class="whole">
+            <input type="radio" name="tier" class="sr-only" value={s.title} data-message={tierMessage(s.title)} checked={s.featured} />
+            <span class="sr-only">
+              {s.title}, from ${s.price}
+            </span>
+          </label>
           <p class="price display">
-            <span class="sr-only">From </span>${s.price}
+            <small>From</small>${s.price}
+            <span class="plus">+</span>
           </p>
-          <h3>{s.title}, from</h3>
-          <p class="summary">{s.summary}</p>
-          <p class="time">Usually {s.time}</p>
+          <div class="what">
+            <h3 class="display" id={`tier-${i}`}>
+              {s.title}
+            </h3>
+            <p>{s.summary}</p>
+          </div>
+          <p class="time">{s.time}</p>
+          <a href={whatsappLink(tierMessage(s.title))} class="pick" rel="noopener" data-ask={i}>
+            Ask about this<span class="sr-only">: {s.title}</span>
+          </a>
+        </div>
+      ))
+    }
+  </fieldset>
+
+  <ul class="terms">
+    {
+      terms.map((t) => (
+        <li>
+          <h3 class="display">{t.title}</h3>
+          <p>{t.text}</p>
         </li>
       ))
     }
   </ul>
-  <p class="note">All prices are in US dollars. You get a written quote and a firm timeline before any work starts.</p>
+  <p class="terms-short">You own everything. 50% upfront, 50% at launch. Two rounds of changes. 30 days of free fixes.</p>
 </section>
+
+<script>
+  // The chosen package is written into the WhatsApp message in the contact section.
+  const group = document.querySelector<HTMLFieldSetElement>('[data-tiers]');
+  if (group) {
+    const radios = [...group.querySelectorAll<HTMLInputElement>('input[name="tier"]')];
+    const carry = (radio: HTMLInputElement) => {
+      document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]').forEach((a) => {
+        a.href = `${a.href.split('?')[0]}?text=${encodeURIComponent(radio.dataset.message!)}`;
+      });
+      document.querySelectorAll<HTMLElement>('[data-about]').forEach((el) => {
+        el.textContent = `WhatsApp, about a ${radio.value.toLowerCase()}`;
+      });
+    };
+    radios.forEach((r) => r.addEventListener('change', () => carry(r)));
+    group.querySelectorAll<HTMLAnchorElement>('[data-ask]').forEach((a) => {
+      a.addEventListener('click', () => {
+        const radio = radios[Number(a.dataset.ask)];
+        radio.checked = true;
+        carry(radio);
+      });
+    });
+    // A choice the browser restored on the way back is still a choice.
+    window.addEventListener('pageshow', () => {
+      const picked = radios.find((r) => r.checked);
+      if (picked && !picked.defaultChecked) carry(picked);
+    });
+  }
+</script>
 
 <style>
   .services {
-    padding-top: var(--section);
-  }
-  h2 {
-    max-width: 900px;
-  }
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 0 40px;
-    margin-top: clamp(32px, 4vw, 56px);
-  }
-  li {
-    display: flex;
-    flex-direction: column;
-    padding-block: 28px;
-    border-top: 1px solid var(--gold);
-  }
-  .price {
-    font-size: 4rem;
-    line-height: 1;
-    font-variant-numeric: lining-nums;
-  }
-  h3 {
-    margin: 18px 0 6px;
-    font-size: 1.125rem;
-    font-weight: 500;
-  }
-  .summary {
-    color: var(--muted);
-    font-size: 1rem;
-  }
-  .time {
-    margin-top: 12px;
-    color: var(--soft);
-    font-size: 0.9375rem;
+    scroll-margin-top: calc(-1 * var(--top) + 24px);
+    --top: clamp(56px, 7.7vw, 110px);
+    padding-top: var(--top);
   }
   .note {
-    margin-top: 12px;
-    color: var(--muted);
+    display: none;
+    margin: 0;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tier {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "what price"
+      "time price"
+      "pick pick";
+    align-items: baseline;
+    column-gap: 20px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--rule);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .tier:hover {
+    background: linear-gradient(90deg, rgb(217 165 102 / 0.05), transparent 70%);
+  }
+  .tier:has(input:checked) {
+    border-bottom-color: var(--disk);
+  }
+  .tier:has(input:focus-visible) {
+    outline: 2px solid var(--disk);
+    outline-offset: -2px;
+  }
+  .whole {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .price {
+    grid-area: price;
+    font-size: 2.125rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+  }
+  small {
+    display: none;
+  }
+  .what {
+    grid-area: what;
+  }
+  .what h3 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+  .what p {
+    display: none;
+  }
+  .time {
+    grid-area: time;
+    margin-top: 4px;
+    color: var(--dust);
+    font-size: 0.8125rem;
+  }
+  .pick {
+    grid-area: pick;
+    position: relative;
+    z-index: 2;
+    display: none;
+    justify-self: start;
+    align-items: center;
+    min-height: 44px;
     font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  .pick:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--disk);
+  }
+  .tier:has(input:checked) :is(.price, .pick) {
+    color: var(--disk);
+  }
+  .tier:has(input:checked) .pick {
+    display: inline-flex;
+  }
+
+  .terms {
+    display: none;
+  }
+  .terms-short {
+    margin-top: 14px;
+    color: var(--dust);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 720px) {
+    .note {
+      display: block;
+    }
+    fieldset {
+      margin-top: 20px;
+    }
+    .tier {
+      grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
+      grid-template-areas:
+        "price what time"
+        "price what pick";
+      column-gap: 32px;
+      padding-block: 30px;
+    }
+    .price {
+      font-size: 3rem;
+    }
+    small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--dust);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      letter-spacing: 0;
+    }
+    .plus {
+      display: none;
+    }
+    .what h3 {
+      font-size: 1.875rem;
+    }
+    .what p {
+      display: block;
+      margin-top: 6px;
+      color: var(--bone-2);
+      font-weight: 300;
+    }
+    .time {
+      margin: 0;
+      font-size: 0.9375rem;
+      text-align: right;
+    }
+    .pick {
+      display: inline-flex;
+      justify-self: end;
+    }
+
+    .terms {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      margin-top: 70px;
+    }
+    .terms li {
+      padding-top: 20px;
+      border-top: 1px solid var(--bone);
+    }
+    .terms h3 {
+      font-size: 1.625rem;
+      line-height: 1.15;
+    }
+    .terms p {
+      margin-top: 12px;
+      color: var(--dust);
+      font-size: 0.9375rem;
+    }
+    .terms-short {
+      display: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .tier {
+      grid-template-columns: minmax(0, 190px) minmax(0, 1fr) minmax(0, 180px) 150px;
+      grid-template-areas: "price what time pick";
+      column-gap: clamp(24px, 2.8vw, 40px);
+    }
+    .price {
+      font-size: 3.625rem;
+    }
+    .time {
+      text-align: left;
+    }
+    .terms {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 </style>

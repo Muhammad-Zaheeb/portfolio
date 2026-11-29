@@ -310,54 +310,33 @@ export const services = [
   {
     title: 'Business website',
     price: 100,
-    time: '1-2 weeks',
+    time: '1 to 2 weeks',
     summary: 'Up to five pages, mobile first, WhatsApp built in.',
   },
   {
     title: 'Menu or booking site',
     price: 150,
-    time: '2 weeks',
+    time: 'About 2 weeks',
     summary: 'For cafes, clinics and shops that list prices or take appointments.',
+    /** Highlighted until the visitor picks another. */
+    featured: true,
   },
   {
     title: 'Custom web app',
     price: 350,
-    time: '3-6 weeks',
+    time: '3 to 6 weeks',
     summary: 'Logins, dashboards, bookings and admin tools.',
   },
 ];
 
-export const process = [
-  { title: 'Talk', text: 'Tell me about your business on WhatsApp or email.' },
-  { title: 'Plan and quote', text: 'A written plan and a fixed price. 50% upfront to begin.' },
-  { title: 'Build and review', text: 'A live preview every week, with two rounds of changes.' },
-  { title: 'Launch', text: 'The other 50% at launch, then 30 days of free fixes.' },
-];
+/** A WhatsApp message that already names the package. */
+export const tierMessage = (title: string) => `Hi Zaheeb, I’d like a ${title.toLowerCase()}. I saw your portfolio.`;
+export const whatsappLink = (message: string) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-// Answers confirmed by the owner. Keep this list to real policies only.
-export const faqs = [
-  {
-    q: 'Who owns the website when it is finished?',
-    a: 'You do. Once the final payment is made, the site, its code, its content and the domain all belong to you.',
-  },
-  {
-    q: 'Are hosting and the domain included in the price?',
-    a: 'No. You pay for them directly, in your own name, so you always stay in control of them. I set everything up for you, and where a free hosting plan is enough, I use it.',
-  },
-  {
-    q: 'How does payment work?',
-    a: '50% upfront to start, and the other 50% at launch.',
-  },
-  {
-    q: 'How many changes can I ask for?',
-    a: 'Two rounds of changes during the build. You see a live preview every week, so changes come early, while they are still easy to make.',
-  },
-  {
-    q: 'What happens after launch?',
-    a: 'If anything breaks in the first 30 days after launch, I fix it for free.',
-  },
-  {
-    q: 'How long does it take?',
-    a: 'A business website usually takes 1-2 weeks, a menu or booking site about 2 weeks, and a custom web app 3-6 weeks. You get a firm timeline with the written quote.',
-  },
+// Real policies only, confirmed by the owner.
+export const terms = [
+  { title: 'You own everything', text: 'The site, its code, its content and the domain are yours once the final payment is made.' },
+  { title: 'Half now, half at launch', text: '50% upfront to begin, the other 50% when the site goes live.' },
+  { title: 'Two rounds of changes', text: 'With a live preview every week, so changes come early while they are easy.' },
+  { title: '30 days of free fixes', text: 'If anything breaks in the first month after launch, I fix it for free.' },
 ];

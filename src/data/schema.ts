@@ -1,4 +1,4 @@
-import { site, stack, services, faqs, type Project } from './site';
+import { site, stack, services, type Project } from './site';
 
 /** Structured data for search engines. Only facts that appear on the site; no ratings or reviews. */
 const at = (base: URL | undefined, path: string) => (base ? new URL(path, base).href : undefined);
@@ -38,18 +38,6 @@ export function serviceLd(base?: URL) {
         minPrice: s.price,
         priceCurrency: 'USD',
       },
-    })),
-  };
-}
-
-export function faqLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
     })),
   };
 }

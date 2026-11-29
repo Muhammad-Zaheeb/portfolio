@@ -4,8 +4,6 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Work from '../components/Work.astro';
 import Services from '../components/Services.astro';
-import Process from '../components/Process.astro';
-import Faq from '../components/Faq.astro';
 import About from '../components/About.astro';
 import Evidence from '../components/Evidence.astro';
 import Contact from '../components/Contact.astro';
@@ -20,22 +18,9 @@ import { personLd, serviceLd } from '../data/schema';
     <Evidence />
     <Work />
     <Services />
-    <div class="wrap pair">
-      <Process />
-      <Faq />
-    </div>
     <About />
     <Contact />
   </main>
   <Footer />
 </Layout>
 
-<style>
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
-    gap: 96px 72px;
-    align-items: start;
-    padding-top: var(--section);
-  }
-</style>

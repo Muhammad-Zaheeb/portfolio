@@ -1,20 +1,20 @@
 ---
-import SectionHead from './SectionHead.astro';
 import { process } from '../data/site';
 ---
 
-<section id="process" class="section wrap" aria-labelledby="process-title">
-  <SectionHead id="process-title" num="03" label="Process" title="How a project runs" />
-
-  <ol class="steps">
+<section id="process" aria-labelledby="process-title">
+  <h2 id="process-title" class="h2">How we work together</h2>
+  <ol>
     {
       process.map((s, i) => (
-        <li class="step grid-12 reveal avoid-break">
-          <span class="numeral num" aria-hidden="true">
-            {String(i + 1).padStart(2, '0')}
+        <li>
+          <span class="num display" aria-hidden="true">
+            {i + 1}
           </span>
-          <h3 class="h3 title">{s.title}</h3>
-          <p class="text">{s.text}</p>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
         </li>
       ))
     }
@@ -22,41 +22,34 @@ import { process } from '../data/site';
 </section>
 
 <style>
-  .section {
-    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  h2 {
+    font-size: clamp(2.75rem, 4.4vw, 4rem);
   }
-  .steps {
-    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-    border-bottom: 1px solid var(--border);
+  ol {
+    margin-top: 40px;
   }
-  .step {
-    grid-template-columns: 3.25rem minmax(0, 1fr);
-    row-gap: 0.5rem;
-    align-items: baseline;
-    padding-block: clamp(1.25rem, 1rem + 1.25vw, 2rem);
-    border-top: 1px solid var(--border);
+  li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding-block: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--rule);
   }
   .num {
-    font-size: var(--step-2);
+    color: var(--gold);
+    font-size: 1.875rem;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums;
   }
-  .text {
-    grid-column: 2;
-    max-width: 46ch;
-    color: var(--text-2);
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 500;
   }
-  @media (min-width: 48rem) {
-    .step {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-    .num {
-      grid-column: 1 / span 3;
-      font-size: var(--step-3);
-    }
-    .title {
-      grid-column: 4 / span 3;
-    }
-    .text {
-      grid-column: 7 / span 5;
-    }
+  p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 1rem;
   }
 </style>

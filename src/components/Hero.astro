@@ -1,140 +1,291 @@
 ---
-import ArrowDown from '@lucide/astro/icons/arrow-down';
-import { site, whatsappUrl } from '../data/site';
+import { Image } from 'astro:assets';
+import render from '../assets/event-horizon.jpg';
+import { site } from '../data/site';
 
-// Only confirmed facts. City and availability appear once the owner fills them in.
-const facts = [
-  { term: 'Proof', detail: '2 live apps, 124 automated tests, code public' },
-  { term: 'Stack', detail: 'React, TypeScript, Python, FastAPI, PostgreSQL' },
-  { term: 'Studying', detail: site.education },
-  { term: site.city ? 'Based in' : 'Languages', detail: site.city || site.languages },
-];
+const [given, family] = site.name.split(' ');
+// Letters arrive one after another, 40ms apart, across both lines.
+const letters = (word: string, from: number) => [...word].map((letter, i) => ({ letter, delay: (from + i) * 40 }));
 ---
 
-<section class="hero wrap" aria-labelledby="hero-title">
-  {
-    site.availability && (
-      <p class="availability small">
-        <span class="dot" aria-hidden="true" />
-        {site.availability}
-      </p>
-    )
-  }
-
-  <h1 id="hero-title" class="display hero-title">
-    I build websites and web&nbsp;apps for <em>small businesses</em>.
-  </h1>
-
-  <div class="hero-foot grid-12">
-    <div class="actions">
-      <a href={whatsappUrl} class="btn btn-primary">Talk on WhatsApp</a>
-      <a href="#work" class="link-quiet inline-flex items-center gap-1.5 font-medium">
-        See selected work <ArrowDown size={16} aria-hidden="true" />
-      </a>
+<section id="top" class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="sky" aria-hidden="true">
+    <div class="fall" data-fall>
+      <Image src={render} alt="" width={1440} height={810} format="webp" quality={82} loading="eager" fetchpriority="high" class="render" />
     </div>
-    <p class="lead hero-lead">
-      Cafes, clinics, shops and service businesses: a fast, mobile-friendly site or a custom web app, with a written
-      quote before any work starts.
-    </p>
+    <div class="shade"></div>
+    <div class="dim" data-dim></div>
   </div>
 
-  <dl class="facts">
-    {
-      facts.map((f) => (
-        <div>
-          <dt class="label">{f.term}</dt>
-          <dd>{f.detail}</dd>
-        </div>
-      ))
-    }
-  </dl>
+  {/* The gravitational lens the name resolves out of. Its strength eases to zero, then it is removed. */}
+  <svg class="lens" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="name-lens" x="-20%" y="-30%" width="140%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.016" numOctaves="1" seed="11" result="field"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="field" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
+
+  <div class="wrap copy">
+    <h1 id="hero-title" class="name display" data-name>
+      <span class="sr-only">{site.name}</span>
+      <span class="line given" aria-hidden="true">
+        {letters(given, 0).map((l) => <span class="letter" style={`animation-delay:${l.delay}ms`}>{l.letter}</span>)}
+      </span>
+      <span class="line" aria-hidden="true">
+        {letters(family, given.length).map((l) => <span class="letter" style={`animation-delay:${l.delay}ms`}>{l.letter}</span>)}
+      </span>
+    </h1>
+    <p class="tagline display after" style="animation-delay:1.3s">{site.tagline}</p>
+    <p class="intro after" style="animation-delay:1.45s">
+      <span class="long">
+        Computer science student at <span class="nowrap">{site.university}</span>, class of {site.classOf}. I build web apps and
+        websites for businesses, and I directed Event Horizon, the black hole behind this text, rendered live in your browser.
+      </span>
+      <span class="short">
+        Computer science student at <span class="nowrap">{site.university}</span>. Web apps and websites for businesses, and a
+        black hole that renders in your browser.
+      </span>
+    </p>
+    <div class="actions after" style="animation-delay:1.6s">
+      <a href="#work" class="btn btn-solid">See the work</a>
+      <a href="#contact" class="btn btn-line">Start a project</a>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const name = document.querySelector('[data-name]');
+      const map = document.querySelector('#name-lens feDisplacementMap');
+      if (!name || !map || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const duration = 1800;
+      let start;
+      const done = () => (name.style.filter = '');
+      const step = (now) => {
+        start ??= now;
+        const k = Math.min((now - start) / duration, 1);
+        map.setAttribute('scale', (64 * (1 - k) ** 3).toFixed(2));
+        if (k < 1) requestAnimationFrame(step);
+        else done();
+      };
+      name.style.filter = 'url(#name-lens)';
+      requestAnimationFrame(step);
+      // Frames do not run in a hidden tab; the name must never be left bent.
+      setTimeout(done, duration + 400);
+    })();
+  </script>
 </section>
+
+<script>
+  // Falling in: the render grows and darkens as the page moves past it. The name does not scale.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const fall = hero.querySelector<HTMLElement>('[data-fall]')!;
+    const dim = hero.querySelector<HTMLElement>('[data-dim]')!;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const p = still.matches ? 0 : Math.min(Math.max(window.scrollY / (hero.offsetHeight * 0.9), 0), 1);
+      fall.style.transform = p ? `scale(${(1 + 0.12 * p).toFixed(4)})` : '';
+      dim.style.opacity = (0.72 * p).toFixed(3);
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    still.addEventListener('change', queue);
+    queue();
+  }
+</script>
 
 <style>
   .hero {
-    padding-top: clamp(3rem, 1.5rem + 6vw, 7.5rem);
-    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(640px, 100vh, 960px);
+    min-height: clamp(640px, calc(100svh + 40px), 960px);
   }
-  .availability {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.75rem;
-    color: var(--text-2);
+  .sky {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    contain: strict;
   }
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--accent);
+  .fall,
+  .render,
+  .shade,
+  .dim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
-  .hero-title {
-    max-width: 15.5em;
+  .fall {
+    transform-origin: 50% 36%;
   }
-  .hero-title em {
+  .render {
+    object-fit: cover;
+    object-position: 50% 30%;
+    animation: appear 0.8s ease backwards;
+  }
+  .shade {
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / 0) 48%, rgb(0 0 0 / 0.72) 74%, #000 100%);
+  }
+  .dim {
+    background: #000;
+    opacity: 0;
+  }
+  .lens {
+    position: absolute;
+  }
+
+  .copy {
+    position: relative;
+    padding-top: 112px;
+    padding-bottom: 92px;
+    text-align: center;
+  }
+  .name {
+    font-size: clamp(4rem, calc(9.33vw + 43.6px), 11.125rem);
+    font-variation-settings: "opsz" 96;
+    line-height: 0.9;
+    letter-spacing: -0.025em;
+  }
+  .line {
+    display: block;
+  }
+  .given {
+    margin-bottom: 6px;
+    font-size: 0.62em;
     font-style: italic;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
-  .hero-foot {
-    margin-top: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
-    padding-top: clamp(1.5rem, 1rem + 1.5vw, 2rem);
-    border-top: 1px solid var(--border);
-    row-gap: 2rem;
+  .letter {
+    animation: resolve 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .tagline {
+    margin-top: 34px;
+    font-size: 1.6875rem;
+    font-style: italic;
+    line-height: 1.35;
+  }
+  .intro {
+    max-width: 600px;
+    margin: 14px auto 0;
+    color: var(--bone-3);
+    font-size: 1.0625rem;
+    font-weight: 300;
+  }
+  .short {
+    display: none;
+  }
+  .nowrap {
+    white-space: nowrap;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.75rem;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 34px;
   }
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
-    border-top: 1px solid var(--border);
+
+  .after {
+    animation: arrive 0.9s ease backwards;
   }
-  .facts > div {
-    padding: 1rem 1rem 1rem 0;
-    border-bottom: 1px solid var(--border);
+  /* A keyboard visitor who tabs ahead of the animation still sees where they are. */
+  .after:focus-within {
+    animation: none;
   }
-  .facts > div:nth-child(odd) {
-    border-right: 1px solid var(--border);
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
-  .facts > div:nth-child(even) {
-    padding-left: 1rem;
+  @keyframes resolve {
+    from {
+      opacity: 0;
+      filter: blur(18px);
+    }
   }
-  .facts dd {
-    margin-top: 0.4rem;
-    font-size: var(--step--1);
-    line-height: 1.45;
-    color: var(--text);
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
   }
-  @media (min-width: 48rem) {
+
+  @media (max-width: 719px) {
+    .hero {
+      min-height: clamp(640px, 100vh, 760px);
+      min-height: clamp(640px, 100svh, 760px);
+    }
+    .render {
+      object-position: 52% 30%;
+    }
+    /* The text sits over the bright disk here, so the shade starts higher. */
+    .shade {
+      background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 20%, rgb(0 0 0 / 0.42) 46%, rgb(0 0 0 / 0.78) 70%, #000 100%);
+    }
+    .copy {
+      padding-bottom: 40px;
+    }
+    .tagline {
+      margin-top: 20px;
+      font-size: 1.25rem;
+    }
+    .intro {
+      font-size: 0.9375rem;
+    }
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
     .actions {
-      grid-column: 1 / span 5;
-      align-self: start;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
     }
-    .hero-lead {
-      grid-column: 7 / span 6;
+  }
+  /* Short laptop screens: keep the buttons in view. */
+  @media (min-width: 720px) and (max-height: 820px) {
+    .name {
+      font-size: clamp(5rem, min(calc(9.33vw + 43.6px), 18svh), 11.125rem);
     }
-    .facts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-bottom: 1px solid var(--border);
+    .copy {
+      padding-bottom: 56px;
     }
-    .facts > div,
-    .facts > div:nth-child(even) {
-      padding: 1.1rem 1.25rem 1.25rem;
-      border-bottom: 0;
-      border-right: 1px solid var(--border);
+    .tagline {
+      margin-top: 22px;
     }
-    .facts > div:first-child {
-      padding-left: 0;
+    .actions {
+      margin-top: 24px;
     }
-    .facts > div:last-child {
-      border-right: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .render,
+    .letter,
+    .after {
+      animation: none;
     }
-    .facts dd {
-      font-size: var(--step-0);
+  }
+  @media print {
+    .sky {
+      display: none;
+    }
+    .hero {
+      min-height: 0;
+    }
+    .render,
+    .letter,
+    .after {
+      animation: none;
     }
   }
 </style>

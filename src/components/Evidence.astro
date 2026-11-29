@@ -1,0 +1,297 @@
+---
+import { research, recognition, site } from '../data/site';
+
+const names = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(research.coauthors);
+// A true minus sign, as in print.
+const rho = research.rho.toFixed(2).replace('-', '−');
+---
+
+<div class="band">
+  <div class="wrap evidence">
+    <article id="research" class="paper" aria-labelledby="research-title">
+      <h2 id="research-title" class="kicker">Research</h2>
+      <h3 class="title display">
+        <span class="long">{research.title}</span>
+        <span class="short">{research.shortTitle}</span>
+      </h3>
+      <p class="status">{research.status}</p>
+
+      <div class="finding">
+        <p class="rho">
+          <span class="value display" aria-hidden="true" data-rho={research.rho}>{rho}</span>
+          <span class="sr-only">{rho}</span>
+          <span class="unit">Spearman’s rho<span class="short">, {research.students} students</span></span>
+        </p>
+        <p class="said">
+          <span class="long">
+            We asked <b>{research.students} students</b> how they check code written with AI help. How much they said they trusted
+            it showed <b>no meaningful link</b> to how much they verified it.
+          </span>
+          <span class="short">Stated trust in AI-written code showed no meaningful link to how much it was checked.</span>
+        </p>
+      </div>
+
+      <details>
+        <summary><span class="link">Read the summary</span></summary>
+        <div class="summary">
+          {research.summary.map((line) => <p>{line}</p>)}
+          <p class="authors">Co-authored with {names}, {site.university}.</p>
+        </div>
+      </details>
+    </article>
+
+    <section id="recognition" class="recognition" aria-labelledby="recognition-title">
+      <h2 id="recognition-title" class="kicker">Recognition and service</h2>
+      <ul class="timeline">
+        {
+          recognition.map((r) => (
+            <li>
+              <p class="when">{r.when}</p>
+              <h3 class="display">
+                <span class="long">{r.title}</span>
+                <span class="short">{r.short ?? r.title}</span>
+              </h3>
+              <p class="detail">
+                <span class="long">{r.detail}</span>
+                <span class="short">{r.shortDetail ?? r.detail}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+  // The one number that moves: it counts from zero to its value the first time it is seen.
+  const el = document.querySelector<HTMLElement>('[data-rho]');
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const target = Number(el.dataset.rho);
+    const final = el.textContent!;
+    const format = (v: number) => v.toFixed(2).replace(/^-(?=0\.00$)/, '').replace('-', '−');
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        watcher.disconnect();
+        const duration = 1400;
+        let start: number | undefined;
+        const step = (now: number) => {
+          start ??= now;
+          const k = Math.min((now - start) / duration, 1);
+          el.textContent = k < 1 ? format(target * k) : final;
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.9 },
+    );
+    document.fonts.ready.then(() => {
+      // Hold the final width, so nothing beside the number moves while it counts.
+      el.style.minWidth = `${el.offsetWidth}px`;
+      el.textContent = format(0);
+      watcher.observe(el);
+    });
+  }
+</script>
+
+<style>
+  .band {
+    background: var(--void);
+  }
+  .evidence {
+    display: grid;
+    gap: 44px;
+    padding-top: 28px;
+    padding-bottom: 8px;
+  }
+  .paper,
+  .recognition {
+    scroll-margin-top: 24px;
+    padding-top: 30px;
+    border-top: 1px solid var(--disk);
+  }
+  .recognition {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .kicker {
+    color: var(--disk);
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+  }
+  .recognition .kicker {
+    color: var(--dust);
+  }
+  .title {
+    max-width: 720px;
+    margin-block: 22px 26px;
+    font-size: 1.6875rem;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .status {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+  }
+
+  .finding {
+    display: grid;
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 30px;
+    border-top: 1px solid var(--rule);
+  }
+  .value {
+    display: inline-block;
+    font-size: 4rem;
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .unit {
+    display: block;
+    margin-top: 16px;
+    color: var(--dust);
+    font-size: 0.875rem;
+  }
+  .said {
+    max-width: 440px;
+    color: var(--bone-2);
+    font-weight: 300;
+  }
+  b {
+    color: var(--bone);
+    font-weight: 500;
+  }
+
+  details {
+    margin-top: 20px;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover .link {
+    color: var(--disk);
+  }
+  .summary {
+    max-width: 62ch;
+    margin-top: 14px;
+    color: var(--bone-2);
+    font-size: 0.9375rem;
+    font-weight: 300;
+  }
+  .summary p + p {
+    margin-top: 12px;
+  }
+  .authors {
+    color: var(--dust);
+  }
+
+  .timeline {
+    position: relative;
+    margin-top: 26px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 5px;
+    width: 1px;
+    background: var(--rule);
+  }
+  li {
+    position: relative;
+    padding-left: 34px;
+    padding-bottom: 30px;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--disk);
+    border-radius: 50%;
+    background: var(--void);
+  }
+  li:first-child::before {
+    background: var(--disk);
+  }
+  .when {
+    color: var(--disk);
+    font-size: 0.875rem;
+  }
+  li h3 {
+    margin-block: 6px 4px;
+    font-size: 1.3125rem;
+    line-height: 1.2;
+  }
+  .detail {
+    color: var(--dust);
+    font-size: 0.9375rem;
+  }
+
+  .short {
+    display: inline;
+  }
+  .long {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .short {
+      display: none;
+    }
+    .long {
+      display: inline;
+    }
+    .title {
+      font-size: clamp(2rem, 3.1vw, 2.75rem);
+    }
+    .finding {
+      grid-template-columns: auto 1fr;
+      gap: 36px;
+      align-items: start;
+      margin-top: 40px;
+    }
+    .value {
+      font-size: clamp(4.5rem, 6.7vw, 6rem);
+    }
+    .said {
+      font-size: 1.125rem;
+    }
+    li {
+      padding-bottom: 34px;
+    }
+    li h3 {
+      font-size: 1.6875rem;
+    }
+  }
+  @media (min-width: 1000px) {
+    .evidence {
+      grid-template-columns: 7fr 5fr;
+      gap: clamp(48px, 6.7vw, 96px);
+      align-items: start;
+      padding-top: 40px;
+    }
+    .recognition {
+      padding-top: 30px;
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

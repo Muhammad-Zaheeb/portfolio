@@ -1,17 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import ArrowLeft from '@lucide/astro/icons/arrow-left';
-import ArrowRight from '@lucide/astro/icons/arrow-right';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
-import { projects } from '../../data/site';
+import AnnotatedRender from '../../components/AnnotatedRender.astro';
+import { projects, story } from '../../data/site';
+import { projectImages, widthsFor } from '../../data/images';
 import { projectLd } from '../../data/schema';
-import novachat from '../../assets/novachat.jpg';
-import campusflow from '../../assets/campusflow.jpg';
-import galiNau from '../../assets/gali-nau.jpg';
 
 export function getStaticPaths() {
   return projects.map((p, i) => ({
@@ -21,11 +17,19 @@ export function getStaticPaths() {
 }
 
 const { p, next } = Astro.props;
-const images = { novachat, campusflow, 'gali-nau': galiNau } as const;
-const image = images[p.slug as keyof typeof images];
+const image = projectImages[p.slug];
+const nextImage = projectImages[next.slug];
+const annotated = p.slug === 'event-horizon';
+
+const facts = [
+  { term: 'Type', detail: p.type },
+  p.role ? { term: 'My role', detail: p.role } : undefined,
+  { term: 'Stack', detail: p.stackShort },
+].filter((f) => f !== undefined);
+
 const sections = [
-  { heading: 'Problem', text: p.problem },
-  { heading: 'Solution', text: p.solution },
+  { heading: p.problemHeading, text: p.problem },
+  { heading: p.problemHeading === 'Aim' ? 'How it works' : 'Solution', text: p.solution },
 ];
 ---
 
@@ -38,79 +42,79 @@ const sections = [
   jsonLd={[projectLd(p, Astro.site)]}
 >
   <Header current="Work" />
-  <main id="main">
+  <main id="main" tabindex="-1">
     <article>
       <header class="wrap intro">
-        <a href="/#work" class="link-quiet back inline-flex items-center gap-1.5 font-medium no-print">
-          <ArrowLeft size={16} aria-hidden="true" /> All work
-        </a>
-        <p class="label mt-10">{p.fictional ? 'Concept demo' : 'Case study'}</p>
-        <h1 class="display title">{p.title}</h1>
-        <p class="lead mt-6">{p.summary}</p>
-        {p.notice && <p class="notice mt-4">{p.notice}</p>}
-
-        <dl class="facts">
+        <a href="/#work" class="tap back no-print">All work</a>
+        <h1 class="h1">{p.title}</h1>
+        <div class="below">
+          <p class="summary display">{p.summary}</p>
           <div>
-            <dt class="label">Type</dt>
-            <dd>{p.type}</dd>
-          </div>
-          <div>
-            <dt class="label">Stack</dt>
-            <dd>{p.stackShort}</dd>
-          </div>
-          <div>
-            <dt class="label">Proof</dt>
-            <dd>{p.proof}</dd>
-          </div>
-          <div>
-            <dt class="label">Links</dt>
-            <dd class="links">
-              {
-                p.live && (
-                  <a href={p.live} class="link inline-flex items-center gap-1" rel="noopener">
-                    Live site <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                )
-              }
+            {p.notice && <p class="notice">{p.notice}</p>}
+            <div class="actions">
+              <a href={p.live} class="btn btn-solid" rel="noopener">
+                {annotated ? 'Open the live demo' : `Open ${p.title}`}
+              </a>
               {
                 p.repos.map((r) => (
-                  <a href={r.href} class="link inline-flex items-center gap-1" rel="noopener">
-                    {r.label} <ArrowUpRight size={14} aria-hidden="true" />
+                  <a href={r.href} class="btn btn-line" rel="noopener">
+                    {r.label}
                   </a>
                 ))
               }
-            </dd>
+            </div>
+            {p.hostNote && <p class="wake">{p.hostNote}</p>}
           </div>
-        </dl>
-        {p.freeHosted && <p class="small wake">Free-hosted apps can take about a minute to wake up on the first visit.</p>}
+        </div>
       </header>
 
-      <figure class="wrap shot grid-12">
-        <div class="frame shot-frame">
-          <Image
-            src={image}
-            alt={p.imageAlt}
-            widths={[480, 800]}
-            sizes="(min-width: 48rem) 75vw, 100vw"
-            format="webp"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
+      <figure class="wrap shot">
+        {
+          annotated ? (
+            <div class="annotations">
+              <AnnotatedRender sizes="(min-width: 1320px) 1208px, 92vw" loading="eager" />
+              <figcaption>
+                Marked: {story[0].label.toLowerCase()} and {story[1].label.toLowerCase()}.
+              </figcaption>
+            </div>
+          ) : (
+            <Image
+              src={image}
+              alt={p.imageAlt}
+              widths={widthsFor(image)}
+              sizes="(min-width: 1100px) 988px, 92vw"
+              format="webp"
+              loading="eager"
+              fetchpriority="high"
+              class="screen"
+            />
+          )
+        }
       </figure>
 
-      <div class="wrap body">
+      <div class="wrap">
+        <dl class="facts">
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.term}</dt>
+                <dd>{f.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
         {
           sections.map((s) => (
-            <section class="part grid-12 avoid-break">
-              <h2 class="label part-label">{s.heading}</h2>
-              <p class="part-text">{s.text}</p>
+            <section class="part">
+              <h2 class="display">{s.heading}</h2>
+              <p>{s.text}</p>
             </section>
           ))
         }
-        <section class="part grid-12 avoid-break">
-          <h2 class="label part-label">Stack</h2>
-          <dl class="part-text stack">
+        <section class="part">
+          <h2 class="display">Stack</h2>
+          <dl class="stack">
             {
               p.stack.map(([k, v]) => (
                 <div>
@@ -121,21 +125,29 @@ const sections = [
             }
           </dl>
         </section>
-        <section class="part grid-12 avoid-break">
-          <h2 class="label part-label">Result</h2>
-          <p class="part-text">{p.outcome}</p>
+        <section class="part">
+          <h2 class="display">Result</h2>
+          <p>{p.outcome}</p>
         </section>
+        {
+          p.credit && (
+            <section class="part">
+              <h2 class="display">Credits</h2>
+              <p>{p.credit}</p>
+            </section>
+          )
+        }
       </div>
     </article>
 
     <nav class="wrap next no-print" aria-label="Next case study">
-      <div class="grid-12 next-inner">
-        <p class="label next-label">Next case study</p>
-        <a href={`/work/${next.slug}`} class="next-link">
-          <span>{next.title}</span>
-          <ArrowRight size={28} aria-hidden="true" />
-        </a>
-      </div>
+      <a href={`/work/${next.slug}/`} class="next-link">
+        <span>
+          <span class="next-label">Next case study</span>
+          <span class="next-title display">{next.title}</span>
+        </span>
+        <Image src={nextImage} alt="" widths={[320, 480, 800]} sizes="(min-width: 700px) 360px, 92vw" format="webp" loading="lazy" />
+      </a>
     </nav>
 
     <Contact compact />
@@ -145,144 +157,192 @@ const sections = [
 
 <style>
   .intro {
-    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    padding-top: clamp(32px, 5vw, 72px);
   }
   .back {
-    font-size: var(--step--1);
+    color: var(--muted);
+    font-size: 0.9375rem;
   }
-  .title {
-    margin-top: 0.75rem;
+  .h1 {
+    margin-top: 16px;
   }
-  .facts {
+  .below {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-    border-top: 1px solid var(--border);
+    gap: 28px 64px;
+    margin-top: clamp(24px, 3vw, 36px);
+    padding-top: 28px;
+    border-top: 1px solid rgb(236 231 223 / 0.22);
   }
-  .facts > div {
-    display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--border);
-    font-size: var(--step--1);
-  }
-  .facts dt {
-    padding-top: 0.15em;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1.25rem;
-  }
-  @media (pointer: coarse) {
-    .links {
-      row-gap: 0;
-    }
+  .summary {
+    max-width: 24em;
+    font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+    font-style: italic;
+    line-height: 1.2;
   }
   .notice {
-    color: var(--text-2);
-    font-style: italic;
-    font-size: var(--step-0);
+    margin-bottom: 16px;
+    color: var(--gold);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
   .wake {
-    margin-top: 1rem;
+    margin-top: 16px;
     color: var(--muted);
+    font-size: 0.875rem;
   }
+  @media (min-width: 1000px) {
+    .below {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .below > div {
+      justify-self: end;
+      max-width: 520px;
+    }
+  }
+
   .shot {
-    margin-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 0;
+    margin-top: clamp(48px, 6vw, 80px);
   }
-  .body {
-    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  /* Screenshots are never stretched far past their own size. */
+  .screen {
+    width: 100%;
+    max-width: 988px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    margin-inline: auto;
+    border: 1px solid var(--rule);
   }
+  /* On the Event Horizon page the first two annotations are shown together. */
+  .annotations :global([data-note='2']) {
+    display: none;
+  }
+  /* The labels inside the render are hidden on phones, so name the marks underneath. */
+  figcaption {
+    margin-top: 12px;
+    color: var(--gold);
+    font-size: 0.875rem;
+  }
+  @media (min-width: 861px) {
+    figcaption {
+      display: none;
+    }
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 0 40px;
+    margin-top: clamp(56px, 7vw, 96px);
+  }
+  .facts > div {
+    padding: 20px 0 24px;
+    border-top: 1px solid var(--gold);
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .facts dd {
+    margin-top: 4px;
+    font-size: 1.0625rem;
+  }
+
   .part {
-    row-gap: 0.75rem;
-    padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 12px 72px;
+    padding-block: clamp(32px, 4vw, 56px);
+    border-bottom: 1px solid var(--rule);
   }
-  .part-label {
-    font-family: var(--font-body);
-    padding-top: 0.3em;
+  .part:first-of-type {
+    margin-top: 24px;
   }
-  .part-text {
-    max-width: 62ch;
+  .part h2 {
+    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    line-height: 1.05;
+  }
+  .part p,
+  .stack {
+    max-width: 64ch;
     color: var(--text-2);
   }
-  p.part-text {
-    font-size: var(--step-1);
-    line-height: 1.55;
+  .part p {
+    font-size: 1.125rem;
+    line-height: 1.65;
   }
   .stack > div {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 0.6rem;
-    border-bottom: 1px solid var(--border);
+    gap: 2px 20px;
+    padding-block: 12px;
+    border-top: 1px solid var(--rule);
   }
   .stack > div:first-child {
     padding-top: 0;
+    border-top: 0;
   }
   .stack dt {
     color: var(--text);
-    font-weight: 550;
+    font-weight: 500;
   }
-  .next-inner {
-    padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    border-top: 1px solid var(--border);
-    row-gap: 0.75rem;
-    align-items: baseline;
+  @media (min-width: 600px) {
+    .stack > div {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 861px) {
+    .part {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    }
+  }
+
+  .next {
+    padding-top: clamp(64px, 8vw, 120px);
   }
   .next-link {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-    min-width: 0;
-    overflow-wrap: break-word;
-    font-family: var(--font-serif);
-    font-size: var(--step-3);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px 48px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .next-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .next-title {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1;
     text-decoration: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.12em;
-    transition: text-decoration-color 150ms ease, color 150ms ease;
+    transition: text-decoration-color 0.4s;
   }
-  .next-link:hover {
-    color: var(--accent);
-    text-decoration-color: currentColor;
+  .next-link:hover .next-title {
+    text-decoration-color: var(--gold);
   }
-  @media (min-width: 48rem) {
-    .facts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-bottom: 1px solid var(--border);
-    }
-    .facts > div {
-      display: block;
-      padding: 1rem 1.25rem 1.25rem;
-      border-bottom: 0;
-      border-right: 1px solid var(--border);
-    }
-    .facts > div:first-child {
-      padding-left: 0;
-    }
-    .facts > div:last-child {
-      border-right: 0;
-    }
-    .facts dd {
-      margin-top: 0.45rem;
-    }
-    .shot-frame {
-      grid-column: 4 / span 9;
-    }
-    .part-label,
-    .next-label {
-      grid-column: 1 / span 3;
-    }
-    .part-text,
-    .next-link {
-      grid-column: 4 / span 8;
-    }
+  .next-link :global(img) {
+    width: 360px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    opacity: 0.55;
+    transition: opacity 0.4s;
+  }
+  .next-link:hover :global(img),
+  .next-link:focus-visible :global(img) {
+    opacity: 1;
   }
 </style>

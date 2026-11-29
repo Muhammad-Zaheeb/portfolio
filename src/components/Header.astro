@@ -1,200 +1,180 @@
 ---
-import Sun from '@lucide/astro/icons/sun';
-import Moon from '@lucide/astro/icons/moon';
-import Menu from '@lucide/astro/icons/menu';
-import X from '@lucide/astro/icons/x';
-import { nav, site, whatsappUrl } from '../data/site';
+import { nav, startLink } from '../data/site';
 
 interface Props {
   /** Label of the nav item for the current page, e.g. "Work" on case studies. */
   current?: string;
+  /** On the home page the header lies over the hero and its links jump within the page. */
+  home?: boolean;
 }
-const { current } = Astro.props;
+const { current, home = false } = Astro.props;
+const to = (href: string) => (home ? href.slice(1) : href);
 ---
 
-<header id="top" class="site-header no-print">
-  <div class="wrap flex min-h-[inherit] items-center justify-between gap-4 py-2">
-    <a href="/" class="wordmark">{site.name}</a>
+<header class:list={['site-header', 'wrap', { overlay: home }]}>
+  <a href={home ? '#top' : '/'} class="mark display" aria-label="Muhammad Zaheeb, home">M. Zaheeb</a>
 
-    <nav aria-label="Main" class="hidden items-center gap-7 md:flex">
+  <nav aria-label="Main" class="wide no-print">
+    <ul>
       {
         nav.map((n) => (
-          <a href={n.href} class="nav-link" aria-current={n.label === current ? 'true' : undefined}>
-            {n.label}
-          </a>
+          <li>
+            <a href={to(n.href)} class="item" aria-current={n.label === current ? 'true' : undefined}>
+              {n.label}
+            </a>
+          </li>
         ))
       }
-    </nav>
+      <li><a href={to(startLink.href)} class="cta">{startLink.label}</a></li>
+    </ul>
+  </nav>
 
-    <div class="flex shrink-0 items-center gap-2">
-      <a href={whatsappUrl} class="btn btn-outline btn-sm hidden min-[30rem]:inline-flex">WhatsApp</a>
-      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Dark theme">
-        <Moon size={18} class="icon-moon" aria-hidden="true" />
-        <Sun size={18} class="icon-sun" aria-hidden="true" />
-      </button>
-      <button type="button" class="icon-btn menu-btn" popovertarget="mobile-nav" aria-label="Menu">
-        <Menu size={18} aria-hidden="true" />
-      </button>
-    </div>
-  </div>
-
-  <nav id="mobile-nav" popover aria-label="Mobile" class="mobile-nav">
-    <div class="wrap">
-      <div class="flex items-center justify-between py-3">
-        <span class="label">Menu</span>
-        <button type="button" class="icon-btn" popovertarget="mobile-nav" popovertargetaction="hide" aria-label="Close menu">
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
+  <nav aria-label="Main" class="narrow no-print">
+    <details data-menu>
+      <summary>Menu</summary>
       <ul>
         {
-          nav.map((n) => (
+          [...nav, startLink].map((n) => (
             <li>
-              <a href={n.href} aria-current={n.label === current ? 'true' : undefined}>
+              <a href={to(n.href)} aria-current={n.label === current ? 'true' : undefined}>
                 {n.label}
               </a>
             </li>
           ))
         }
       </ul>
-      <a href={whatsappUrl} class="btn btn-primary my-6 w-full">Message on WhatsApp</a>
-    </div>
+    </details>
   </nav>
 </header>
 
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    const close = () => (menu.open = false);
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      close();
+      menu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (e) => !menu.contains(e.target as Node) && close());
+    menu.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) close();
+    });
+  }
+</script>
+
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    min-height: var(--header-h);
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 26px;
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
   }
-  .wordmark {
-    font-family: var(--font-serif);
-    font-size: 1.1875rem;
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    min-width: 0;
-    overflow-wrap: break-word;
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    margin-inline: auto;
   }
-  .nav-link {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--muted);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.4em;
-    transition: color 150ms ease, text-decoration-color 150ms ease;
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.375rem;
+    font-style: italic;
+    white-space: nowrap;
+    text-decoration: none;
   }
-  .nav-link:hover,
-  .nav-link[aria-current] {
-    color: var(--text);
-  }
-  .nav-link[aria-current] {
-    text-decoration-color: var(--accent);
-  }
-  .icon-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    color: var(--text);
-    transition: border-color 150ms ease;
-  }
-  .icon-btn:hover {
-    border-color: var(--text);
-  }
-  @media (pointer: coarse) {
-    .wordmark {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-    }
-    .icon-btn {
-      width: 2.75rem;
-      height: 2.75rem;
-    }
-  }
-  @media (min-width: 48rem) {
-    .menu-btn {
-      display: none;
-    }
-  }
-  .icon-sun {
-    display: none;
-  }
-  :global([data-theme='dark']) .icon-sun {
-    display: block;
-  }
-  :global([data-theme='dark']) .icon-moon {
-    display: none;
-  }
-
-  .mobile-nav {
-    position: fixed;
-    inset: 0 0 auto 0;
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid var(--border-strong);
-    background: var(--bg);
-    color: var(--text);
-  }
-  .mobile-nav::backdrop {
-    background: rgb(0 0 0 / 0.35);
-  }
-  .mobile-nav ul {
-    border-top: 1px solid var(--border);
-  }
-  .mobile-nav li a {
+  .wide ul {
     display: flex;
     align-items: center;
-    min-height: 3.5rem;
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
+    gap: clamp(24px, 3.1vw, 44px);
   }
-  .mobile-nav li a[aria-current] {
-    color: var(--accent);
+  .item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: rgb(239 231 218 / 0.86);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.5em;
+  }
+  .item:hover,
+  .item[aria-current] {
+    color: var(--bone);
+    text-decoration-color: var(--disk);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 20px;
+    border: 1px solid rgb(239 231 218 / 0.5);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .cta:hover {
+    border-color: var(--disk);
+    color: var(--disk);
+  }
+
+  .narrow {
+    position: relative;
+    display: none;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary {
+    color: var(--disk);
+  }
+  .narrow ul {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    padding: 8px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--deep);
+  }
+  .narrow li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .narrow li a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .narrow a[aria-current] {
+    color: var(--disk);
+  }
+  @media (max-width: 719px) {
+    .site-header {
+      padding-top: 14px;
+    }
+    .wide {
+      display: none;
+    }
+    .narrow {
+      display: block;
+    }
   }
 </style>
-
-<script>
-  const root = document.documentElement;
-  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-  const sync = () => toggle?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-  const apply = (theme: string) => {
-    root.dataset.theme = theme;
-    sync();
-  };
-  sync();
-
-  toggle?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    apply(next);
-    try {
-      localStorage.setItem('theme', next);
-    } catch {}
-  });
-
-  // Follow the system setting until the visitor picks a theme themselves.
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem('theme');
-    } catch {}
-    if (!saved) apply(e.matches ? 'dark' : 'light');
-  });
-
-  // Close the mobile menu after jumping to a section on the same page.
-  const menu = document.getElementById('mobile-nav');
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.hidePopover?.()));
-</script>

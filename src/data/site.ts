@@ -201,10 +201,62 @@ export const projects: Project[] = [
   },
 ];
 
-export const smallProject = {
-  text: 'Also: a terminal text editor in C++, built on linked lists.',
-  href: 'https://github.com/Muhammad-Zaheeb/linked-list-text-editor',
-};
+/** What the annotated plate of the Event Horizon render points out, in order. */
+export const plateNotes = [
+  'Photon ring: light that has circled the hole before reaching you',
+  'The far side of the disk, bent up and over the shadow by gravity',
+  'Every pixel traced through curved spacetime, each frame',
+];
+
+export interface IndexEntry {
+  /** Case study slug, which also picks the thumbnail. The text editor has neither. */
+  slug?: Exclude<Project['slug'], 'event-horizon'>;
+  title: string;
+  text: string;
+  /** Shorter description for narrow screens. */
+  short?: string;
+  proof: string;
+  stack: string;
+  href: string;
+}
+
+/** The index of other work under Event Horizon. */
+export const workIndex: IndexEntry[] = [
+  {
+    slug: 'novachat',
+    title: 'NovaChat',
+    text: 'Chat with friend requests, groups, photos, files and voice messages, delivered live.',
+    short: 'Real-time chat with groups, files and voice messages.',
+    proof: '94 backend tests, CI',
+    stack: 'React, TypeScript, FastAPI, PostgreSQL, WebSockets',
+    href: '/work/novachat/',
+  },
+  {
+    slug: 'campusflow',
+    title: 'CampusFlow',
+    text: 'A task manager for students: what is due today, what is overdue, what is done.',
+    short: 'Task manager for students.',
+    proof: '30 backend tests, CI',
+    stack: 'React, TypeScript, FastAPI, PostgreSQL',
+    href: '/work/campusflow/',
+  },
+  {
+    slug: 'gali-nau',
+    title: 'Gali Nau',
+    text: 'A concept cafe site: order from the menu and the tray writes your WhatsApp message.',
+    short: 'Concept cafe site with a WhatsApp order tray.',
+    proof: 'Concept, not a client',
+    stack: 'Astro, Tailwind CSS, original SVG',
+    href: '/work/gali-nau/',
+  },
+  {
+    title: 'Text editor',
+    text: 'A text editor in C++ that stores and edits its text in a linked list.',
+    proof: 'Data structures',
+    stack: 'C++',
+    href: 'https://github.com/Muhammad-Zaheeb/linked-list-text-editor',
+  },
+];
 
 /** The three-part Event Horizon story. Each part lights up one annotation on the render. */
 export const story = [

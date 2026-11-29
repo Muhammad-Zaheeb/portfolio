@@ -1,0 +1,471 @@
+---
+import { Image } from 'astro:assets';
+import Plate from './Plate.astro';
+import { projectImages } from '../data/images';
+import { projects, workIndex } from '../data/site';
+
+const eh = projects[0];
+const count = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][workIndex.length + 1];
+// The picture a thumbnail stands in for: the letters of "Hello World", node to node.
+const chain = 'H -> e -> l -> l -> o\n|\nv\nw -> o -> r -> l -> d';
+---
+
+<section id="work" class="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="sechead">
+      <h2 id="work-title" class="h2">Selected work</h2>
+      <p>{count} projects, one of them a black hole</p>
+    </div>
+
+    <article class="flagship" aria-labelledby="eh-title">
+      <Plate sizes="(min-width: 1440px) 1248px, (min-width: 720px) 87vw, 100vw" />
+      <div class="body">
+        <h3 id="eh-title" class="display">
+          {eh.title}
+          <em>Conceived and directed by Muhammad Zaheeb</em>
+        </h3>
+        <div>
+          <p class="about">
+            <span class="long">
+              A real-time black hole you can fly around. It renders general relativity in the browser with WebGL2: light rays are
+              traced through curved spacetime for every pixel, every frame.
+            </span>
+            <span class="short">A real-time black hole you can fly around, rendered with general relativity.</span>
+          </p>
+          <p class="links">
+            <a href={eh.live} class="tap" rel="noopener"><span class="link">Open the live renderer</span></a>
+            <a href={`/work/${eh.slug}/`} class="tap">
+              <span class="link quiet">Case study<span class="sr-only">: {eh.title}</span></span>
+            </a>
+          </p>
+        </div>
+        <dl class="facts">
+          <div><dt>Built with</dt><dd>WebGL2, GLSL, JS</dd></div>
+          <div><dt>Runs</dt><dd>Live in the browser</dd></div>
+          <div>
+            <dt>Source</dt>
+            <dd><a href={eh.repos[0].href} rel="noopener">GitHub</a></dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+
+    <ul class="index" data-index>
+      {
+        workIndex.map((p) => (
+          <li class="row" data-row>
+            <h3 class="display">
+              <a href={p.href} class="whole" rel={p.slug ? undefined : 'noopener'}>
+                {p.title}
+                <span class="sr-only">{p.slug ? ', case study' : ', source on GitHub'}</span>
+              </a>
+            </h3>
+            <p class="text">
+              <span class="long">{p.text}</span>
+              <span class="short">{p.short ?? p.text}</span>
+            </p>
+            <p class="tags">
+              <b>{p.proof}</b>
+              <span class="long">{p.stack}</span>
+            </p>
+            <div class="thumb" aria-hidden="true" data-thumb>
+              {p.slug ? (
+                <Image src={projectImages[p.slug]} alt="" widths={[220, 440, 800]} sizes="220px" format="webp" loading="lazy" />
+              ) : (
+                <pre>{chain}</pre>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {/* The thumbnail grown to full size, travelling with the cursor. */}
+  <div class="peek" aria-hidden="true" data-peek></div>
+</section>
+
+<script>
+  const peek = document.querySelector<HTMLElement>('[data-peek]');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  if (peek && rows.length) {
+    const allowed = window.matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const width = 420;
+    const height = (width * 138) / 220;
+    let shown: HTMLElement | undefined;
+
+    const place = (x: number, y: number, scale = 1) => (peek.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`);
+    const clamp = (v: number, max: number) => Math.min(Math.max(v, 16), max - 16);
+    const beside = (x: number, y: number): [number, number] => {
+      const view = document.documentElement.clientWidth;
+      const right = x + 36;
+      return [right + width + 16 <= view ? right : clamp(x - 36 - width, view - width), clamp(y - height / 2, window.innerHeight - height)];
+    };
+    // Keyboard: grow leftwards from the thumbnail, so the project's name stays readable.
+    const atThumb = (row: HTMLElement): [number, number] => {
+      const t = row.querySelector('[data-thumb]')!.getBoundingClientRect();
+      return [t.right - width, clamp(t.top + t.height / 2 - height / 2, window.innerHeight - height)];
+    };
+
+    const show = (row: HTMLElement, to: [number, number]) => {
+      const thumb = row.querySelector<HTMLElement>('[data-thumb]')!;
+      if (shown !== row) {
+        const copy = thumb.firstElementChild!.cloneNode(true) as HTMLElement;
+        if (copy instanceof HTMLImageElement) {
+          copy.sizes = `${width}px`;
+          copy.loading = 'eager';
+        }
+        peek.replaceChildren(copy);
+      }
+      if (!shown) {
+        // Start exactly over the thumbnail, then grow.
+        const from = thumb.getBoundingClientRect();
+        peek.style.transition = 'none';
+        place(from.left, from.top, from.width / width);
+        void peek.offsetWidth;
+        peek.style.transition = '';
+      }
+      shown = row;
+      peek.classList.add('on');
+      place(...to);
+    };
+    const hide = () => {
+      shown = undefined;
+      peek.classList.remove('on');
+    };
+
+    rows.forEach((row) => {
+      const follow = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse' && mouse.matches && allowed.matches) show(row, beside(e.clientX, e.clientY));
+      };
+      row.addEventListener('pointerenter', follow);
+      row.addEventListener('pointermove', follow);
+      row.addEventListener('pointerleave', hide);
+      row.addEventListener('focusin', () => {
+        if (allowed.matches && row.querySelector(':focus-visible')) show(row, atThumb(row));
+      });
+      row.addEventListener('focusout', hide);
+    });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!shown) return;
+        if (shown.querySelector(':focus-visible')) show(shown, atThumb(shown));
+        else if (!shown.matches(':hover')) hide();
+      },
+      { passive: true },
+    );
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+    window.addEventListener('pagehide', hide);
+    allowed.addEventListener('change', hide);
+  }
+</script>
+
+<style>
+  .work {
+    scroll-margin-top: calc(-1 * var(--top) + 24px);
+    --top: clamp(48px, 7.7vw, 110px);
+    padding-top: var(--top);
+    background: linear-gradient(180deg, var(--void), var(--deep) 220px);
+  }
+  .flagship {
+    margin-top: 20px;
+  }
+
+  .body {
+    display: grid;
+    gap: 14px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .body h3 {
+    font-size: 1.75rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  em {
+    display: block;
+    margin-top: 10px;
+    color: var(--disk);
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+  }
+  .about {
+    color: var(--bone-2);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    line-height: 1.65;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 8px;
+  }
+  .links a {
+    text-decoration: none;
+  }
+  .quiet {
+    border-bottom-color: var(--rule);
+  }
+  .links a:hover .link {
+    color: var(--disk);
+    border-bottom-color: var(--disk);
+  }
+  /* The facts table belongs to the wider layout; on phones the card stays short. */
+  .facts {
+    display: none;
+    font-size: 0.9375rem;
+  }
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 11px;
+    border-top: 1px solid var(--rule);
+    color: var(--dust);
+  }
+  dd {
+    color: var(--bone);
+    text-align: right;
+  }
+  dd a {
+    text-decoration-color: var(--disk);
+  }
+  dd a:hover {
+    color: var(--disk);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 0.3s;
+  }
+  .row:hover,
+  .row:focus-within {
+    background: linear-gradient(90deg, rgb(217 165 102 / 0.08), transparent 70%);
+  }
+  .row h3 {
+    font-size: 1.75rem;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .whole {
+    text-decoration: none;
+  }
+  /* The whole row is the link. */
+  .whole::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .whole:focus-visible {
+    outline: none;
+  }
+  .whole:focus-visible::after {
+    outline: 2px solid var(--disk);
+    outline-offset: -2px;
+  }
+  .row:hover .whole,
+  .row:focus-within .whole {
+    color: var(--disk);
+  }
+  .text {
+    max-width: 420px;
+    color: var(--bone-2);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    line-height: 1.55;
+  }
+  .tags {
+    color: var(--dust);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+  .tags b {
+    display: block;
+    color: var(--disk);
+    font-weight: 400;
+  }
+  .thumb {
+    display: none;
+    width: 220px;
+    height: 138px;
+    overflow: hidden;
+    border-radius: 3px;
+  }
+  .thumb :global(img),
+  .peek :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .thumb :global(img) {
+    filter: grayscale(0.85) contrast(1.05) brightness(0.85);
+    transition: filter 0.4s ease;
+  }
+  .row:hover .thumb :global(img),
+  .row:focus-within .thumb :global(img) {
+    filter: none;
+  }
+  pre {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    color: var(--dust);
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    transition: color 0.4s ease;
+  }
+  .row:hover pre,
+  .row:focus-within pre {
+    color: var(--disk);
+  }
+
+  .peek {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    width: 420px;
+    aspect-ratio: 220 / 138;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--deep);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.65);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  .peek:global(.on) {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s ease;
+  }
+  .peek :global(pre) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px dashed var(--disk);
+    color: var(--disk);
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+
+  @media (min-width: 720px) {
+    .long {
+      display: inline;
+    }
+    .short {
+      display: none;
+    }
+    .flagship {
+      margin-top: 48px;
+    }
+    .body {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 48px;
+      padding-block: 36px 0;
+      border-bottom: 0;
+    }
+    .body h3 {
+      grid-column: 1 / -1;
+      font-size: 3.25rem;
+      line-height: 1;
+    }
+    em {
+      margin-top: 14px;
+      font-size: 1.25rem;
+    }
+    .about {
+      font-size: 1.0625rem;
+    }
+    .facts {
+      display: block;
+    }
+    .index {
+      margin-top: clamp(72px, 8.3vw, 120px);
+      border-top: 1px solid var(--rule);
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-rows: auto auto auto;
+      gap: 8px 40px;
+      align-content: center;
+      padding-block: 30px;
+    }
+    .row h3 {
+      font-size: 2.25rem;
+    }
+    .text {
+      font-size: 1rem;
+    }
+    .tags {
+      font-size: 0.875rem;
+    }
+    .thumb {
+      display: block;
+      grid-column: 2;
+      grid-row: 1 / 4;
+      align-self: center;
+    }
+  }
+  @media (min-width: 1000px) {
+    .body {
+      grid-template-columns: 5fr 4fr 3fr;
+      gap: clamp(32px, 4.4vw, 64px);
+      align-items: start;
+      padding-top: 44px;
+    }
+    .body h3 {
+      grid-column: auto;
+      font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+    }
+    .row {
+      grid-template-columns: minmax(0, 300fr) minmax(0, 340fr) minmax(0, 300fr) 220px;
+      grid-template-rows: auto;
+      gap: clamp(24px, 2.8vw, 40px);
+      align-items: center;
+    }
+    .row h3 {
+      font-size: clamp(1.875rem, 2.8vw, 2.5rem);
+    }
+    .thumb {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+  @media print {
+    .peek {
+      display: none;
+    }
+  }
+</style>

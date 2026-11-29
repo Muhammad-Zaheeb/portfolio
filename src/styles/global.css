@@ -76,7 +76,7 @@
     text-size-adjust: 100%;
   }
   body {
-    background: var(--void);
+    background: var(--deep);
     font-size: 1rem;
     line-height: 1.6;
     /* Decorative layers may bleed; the page never scrolls sideways. */

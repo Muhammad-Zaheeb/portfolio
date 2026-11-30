@@ -277,7 +277,7 @@ export const research = {
   summary: [
     'A survey of a convenience sample of 107 students in Pakistan about how they use AI and how they check the code it generates.',
     '49% trusted the generated code a lot or completely, 44% reported reading it often or always before including it, and 76% reported changing none or only a little of the last code they included.',
-    'No relationship was detected between reported trust and a verification index (rho = −0.02). Verification was positively related to programming experience (rho = 0.33).',
+    'No relationship was detected between reported trust and a verification index (rho\u00a0=\u00a0−0.02). Verification was positively related to programming experience (rho\u00a0=\u00a00.33).',
   ],
 };
 

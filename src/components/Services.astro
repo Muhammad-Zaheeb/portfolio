@@ -121,7 +121,8 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
   }
   .tier:has(input:focus-visible) {
     outline: 2px solid var(--disk);
-    outline-offset: -2px;
+    /* Stands a little off the text, inside the page gutter. */
+    outline-offset: 10px;
   }
   .whole {
     position: absolute;

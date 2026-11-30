@@ -321,3 +321,5 @@ export const terms = [
   { title: 'Two rounds of changes', text: 'With a live preview every week, so changes come early while they are easy.' },
   { title: '30 days of free fixes', text: 'If anything breaks in the first month after launch, I fix it for free.' },
 ];
+export const extraCosts =
+  'Hosting and the domain cost extra: you pay for them directly, in your own name. I set everything up, and where a free hosting plan is enough, I use it.';

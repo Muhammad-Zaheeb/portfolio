@@ -1,5 +1,5 @@
 ---
-import { services, terms, tierMessage, whatsappLink } from '../data/site';
+import { services, terms, extraCosts, tierMessage, whatsappLink } from '../data/site';
 ---
 
 <section id="services" class="wrap services" aria-labelledby="services-title">
@@ -50,6 +50,7 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
     }
   </ul>
   <p class="terms-short">You own everything. 50% upfront, 50% at launch. Two rounds of changes. 30 days of free fixes.</p>
+  <p class="costs">{extraCosts}</p>
 </section>
 
 <script>
@@ -183,10 +184,15 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
   .terms {
     display: none;
   }
-  .terms-short {
+  .terms-short,
+  .costs {
     margin-top: 14px;
     color: var(--dust);
     font-size: 0.875rem;
+  }
+  .costs {
+    max-width: 68ch;
+    color: var(--bone-2);
   }
 
   @media (min-width: 720px) {
@@ -259,6 +265,10 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
     }
     .terms-short {
       display: none;
+    }
+    .costs {
+      margin-top: 36px;
+      font-size: 0.9375rem;
     }
   }
   @media (min-width: 1000px) {

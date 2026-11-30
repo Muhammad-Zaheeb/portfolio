@@ -6,61 +6,59 @@ const names = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(resea
 const rho = research.rho.toFixed(2).replace('-', '−');
 ---
 
-<div class="band">
-  <div class="wrap evidence">
-    <article id="research" class="paper" aria-labelledby="research-title">
-      <h2 id="research-title" class="kicker">Research</h2>
-      <h3 class="title display">
-        <span class="long">{research.title}</span>
-        <span class="short">{research.shortTitle}</span>
-      </h3>
-      <p class="status">{research.status}</p>
+<div class="wrap evidence">
+  <article id="research" class="paper" aria-labelledby="research-title">
+    <h2 id="research-title" class="kicker">Research</h2>
+    <h3 class="title display">
+      <span class="long">{research.title}</span>
+      <span class="short">{research.shortTitle}</span>
+    </h3>
+    <p class="status">{research.status}</p>
 
-      <div class="finding">
-        <p class="rho">
-          <span class="value display" aria-hidden="true" data-rho={research.rho}>{rho}</span>
-          <span class="sr-only">{rho}</span>
-          <span class="unit">Spearman’s rho<span class="short">, {research.students} students</span></span>
-        </p>
-        <p class="said">
-          <span class="long">
-            We asked <b>{research.students} students</b> how they check code written with AI help. How much they said they trusted
-            it showed <b>no meaningful link</b> to how much they verified it.
-          </span>
-          <span class="short">Stated trust in AI-written code showed no meaningful link to how much it was checked.</span>
-        </p>
+    <div class="finding">
+      <p class="rho">
+        <span class="value display" aria-hidden="true" data-rho={research.rho}>{rho}</span>
+        <span class="sr-only">{rho}</span>
+        <span class="unit">Spearman’s rho<span class="short">, {research.students} students</span></span>
+      </p>
+      <p class="said">
+        <span class="long">
+          We asked <b>{research.students} students</b> how they check code written with AI help. How much they said they trusted
+          it showed <b>no meaningful link</b> to how much they verified it.
+        </span>
+        <span class="short">Stated trust in AI-written code showed no meaningful link to how much it was checked.</span>
+      </p>
+    </div>
+
+    <details>
+      <summary><span class="link">Read the summary</span></summary>
+      <div class="summary">
+        {research.summary.map((line) => <p>{line}</p>)}
+        <p class="authors">Co-authored with {names}, {site.university}.</p>
       </div>
+    </details>
+  </article>
 
-      <details>
-        <summary><span class="link">Read the summary</span></summary>
-        <div class="summary">
-          {research.summary.map((line) => <p>{line}</p>)}
-          <p class="authors">Co-authored with {names}, {site.university}.</p>
-        </div>
-      </details>
-    </article>
-
-    <section id="recognition" class="recognition" aria-labelledby="recognition-title">
-      <h2 id="recognition-title" class="kicker">Recognition and service</h2>
-      <ul class="timeline">
-        {
-          recognition.map((r) => (
-            <li>
-              <p class="when">{r.when}</p>
-              <h3 class="display">
-                <span class="long">{r.title}</span>
-                <span class="short">{r.short ?? r.title}</span>
-              </h3>
-              <p class="detail">
-                <span class="long">{r.detail}</span>
-                <span class="short">{r.shortDetail ?? r.detail}</span>
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </div>
+  <section id="recognition" class="recognition" aria-labelledby="recognition-title">
+    <h2 id="recognition-title" class="kicker">Recognition and service</h2>
+    <ul class="timeline">
+      {
+        recognition.map((r) => (
+          <li>
+            <p class="when">{r.when}</p>
+            <h3 class="display">
+              <span class="long">{r.title}</span>
+              <span class="short">{r.short ?? r.title}</span>
+            </h3>
+            <p class="detail">
+              <span class="long">{r.detail}</span>
+              <span class="short">{r.shortDetail ?? r.detail}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </div>
 
 <script>
@@ -96,14 +94,10 @@ const rho = research.rho.toFixed(2).replace('-', '−');
 </script>
 
 <style>
-  .band {
-    background: var(--void);
-  }
   .evidence {
     display: grid;
     gap: 44px;
-    padding-top: 28px;
-    padding-bottom: 8px;
+    padding-top: clamp(56px, 7.7vw, 110px);
   }
   .paper,
   .recognition {
@@ -229,7 +223,7 @@ const rho = research.rho.toFixed(2).replace('-', '−');
     height: 11px;
     border: 1px solid var(--disk);
     border-radius: 50%;
-    background: var(--void);
+    background: var(--deep);
   }
   li:first-child::before {
     background: var(--disk);
@@ -289,7 +283,6 @@ const rho = research.rho.toFixed(2).replace('-', '−');
       grid-template-columns: 7fr 5fr;
       gap: clamp(48px, 6.7vw, 96px);
       align-items: start;
-      padding-top: 40px;
     }
     .recognition {
       padding-top: 30px;

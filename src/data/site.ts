@@ -4,7 +4,7 @@ export const site = {
   name: 'Muhammad Zaheeb',
   title: 'Muhammad Zaheeb | Software that bends to the rules',
   description:
-    'Muhammad Zaheeb, BS Computer Science student at FAST-NUCES. Creator of Event Horizon, a live black hole renderer, and builder of web apps and small-business websites from $100.',
+    'Muhammad Zaheeb, BS Computer Science student at FAST-NUCES. Director of Event Horizon, a live black hole renderer, and builder of web apps and small-business websites from $100.',
   jobTitle: 'Web developer',
   tagline: 'Software that bends to the rules.',
   degree: 'BS Computer Science',

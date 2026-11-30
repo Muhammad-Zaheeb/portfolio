@@ -44,18 +44,6 @@
   /* 22px on a 390px phone, 96px from 1440px up. */
   --pad: clamp(20px, calc(7.05vw - 5.5px), 96px);
 
-  /* Names the earlier sections still use, until each is rebuilt. */
-  --ground: var(--void);
-  --text: var(--bone);
-  --text-2: var(--bone-2);
-  --soft: var(--bone-3);
-  --muted: var(--dust);
-  --dim: var(--dust);
-  --gold: var(--disk);
-  --gold-hi: var(--bone);
-  --panel: var(--deep);
-  --section: clamp(96px, 9vw, 120px);
-
   color-scheme: dark;
 }
 

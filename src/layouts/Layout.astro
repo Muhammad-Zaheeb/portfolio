@@ -73,11 +73,6 @@ const ogImage = abs(`/og/${og}.jpg`);
     <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
 
-    {/* Marks that scripts run, so script-only controls can be hidden without them. */}
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
-
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
   </head>
   <body class="min-h-screen">

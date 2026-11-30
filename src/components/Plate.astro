@@ -93,6 +93,11 @@ const marks = [
       frame.tabIndex = -1;
       frame.setAttribute('aria-hidden', 'true');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      // The renderer's own panels belong on its own page. At 600px wide it keeps them to the very top
+      // and bottom, so a taller frame, scaled up and cropped, leaves only the black hole in view.
+      const scale = view.clientWidth / 600;
+      frame.style.height = `${Math.round(view.clientHeight / scale) + 460}px`;
+      frame.style.transform = `translate(-50%, -50%) scale(${scale})`;
       frame.addEventListener('load', () => {
         // A moment for the first frames, so the swap never flashes black.
         reveal = window.setTimeout(() => plate.classList.add('live'), 900);
@@ -136,9 +141,10 @@ const marks = [
   }
   .view :global(iframe) {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 50%;
+    left: 50%;
+    width: 600px;
+    max-width: none;
     border: 0;
     opacity: 0;
     pointer-events: none;

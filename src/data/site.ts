@@ -258,25 +258,6 @@ export const workIndex: IndexEntry[] = [
   },
 ];
 
-/** The three-part Event Horizon story. Each part lights up one annotation on the render. */
-export const story = [
-  {
-    title: 'The shadow',
-    text: 'The dark disc is the black hole’s shadow. It is not drawn in: light that passes too close is captured, so nothing comes back from there.',
-    label: 'The shadow',
-  },
-  {
-    title: 'Light that goes around',
-    text: 'The disk behind the black hole appears above and below it, because its light is bent on the way to you. Nothing is painted on; it falls out of the physics.',
-    label: 'Disk light bent overhead',
-  },
-  {
-    title: 'Live, every frame',
-    text: 'Each pixel of each frame traces a ray of light on your GPU with WebGL2 and GLSL, in real time, in the browser.',
-    label: 'Every frame traced on the GPU',
-  },
-];
-
 export const research = {
   title: 'Reported code-verification practices in AI-assisted programming: an exploratory survey in Pakistan',
   /** Shorter title for narrow screens. */

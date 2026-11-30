@@ -379,6 +379,10 @@ const chain = 'H -> e -> l -> l -> o\n|\nv\nw -> o -> r -> l -> d';
   .short {
     display: inline;
   }
+  /* Phones keep the heading alone. */
+  .sechead p {
+    display: none;
+  }
 
   @media (min-width: 720px) {
     .long {
@@ -386,6 +390,9 @@ const chain = 'H -> e -> l -> l -> o\n|\nv\nw -> o -> r -> l -> d';
     }
     .short {
       display: none;
+    }
+    .sechead p {
+      display: block;
     }
     .flagship {
       margin-top: 48px;
@@ -463,7 +470,8 @@ const chain = 'H -> e -> l -> l -> o\n|\nv\nw -> o -> r -> l -> d';
       grid-row: auto;
     }
   }
-  @media print {
+  /* Narrow screens never show the floating preview. */
+  @media (max-width: 999px), print {
     .peek {
       display: none;
     }

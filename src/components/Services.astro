@@ -131,6 +131,8 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
   }
   .price {
     grid-area: price;
+    /* A sturdier cut at this size, so "+" and the stroke of "$" hold up. */
+    font-variation-settings: "opsz" 32;
     font-size: 2.125rem;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -202,6 +204,7 @@ import { services, terms, tierMessage, whatsappLink } from '../data/site';
       padding-block: 30px;
     }
     .price {
+      font-variation-settings: normal;
       font-size: 3rem;
     }
     small {

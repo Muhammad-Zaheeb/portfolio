@@ -148,6 +148,8 @@ const rho = research.rho.toFixed(2).replace('-', '−');
   }
   .value {
     display: inline-block;
+    /* A sturdier cut, so the minus sign is not lost. */
+    font-variation-settings: "opsz" 32;
     font-size: 4rem;
     line-height: 0.85;
     letter-spacing: -0.03em;

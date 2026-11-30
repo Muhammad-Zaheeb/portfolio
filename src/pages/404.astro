@@ -9,7 +9,7 @@ import { whatsappUrl } from '../data/site';
   <Header />
   <main id="main" class="wrap nf" tabindex="-1">
     <div class="ring" aria-hidden="true"></div>
-    <h1 class="h1">That page isn’t here.</h1>
+    <h1 class="h1">That page <i>isn’t here.</i></h1>
     <p class="text">The link may be old, or the address may have a typo.</p>
     <div class="actions">
       <a href="/" class="btn btn-solid">Go to the home page</a>
@@ -22,29 +22,33 @@ import { whatsappUrl } from '../data/site';
 
 <style>
   .nf {
-    position: relative;
-    min-height: 68vh;
-    padding-block: var(--section) 0;
+    min-height: 70vh;
+    padding-block: clamp(56px, 9vw, 120px);
     text-align: center;
   }
-  /* A bare photon ring: a thin gold circle around nothing. */
+  /* A bare photon ring: a thin circle of disk light around nothing. */
   .ring {
     width: clamp(96px, 14vw, 150px);
     aspect-ratio: 1;
     margin: 0 auto 48px;
-    border: 1px solid var(--gold);
+    border: 1px solid var(--disk);
     border-radius: 50%;
+    background: var(--void);
     box-shadow:
-      0 0 44px rgb(233 201 143 / 0.25),
-      inset 0 0 24px rgb(233 201 143 / 0.18);
+      0 0 44px rgb(217 165 102 / 0.25),
+      inset 0 0 24px rgb(217 165 102 / 0.16);
   }
   h1 {
     max-width: 900px;
     margin-inline: auto;
   }
+  i {
+    display: block;
+  }
   .text {
     margin-top: 24px;
-    color: var(--text-2);
+    color: var(--bone-2);
+    font-weight: 300;
   }
   .actions {
     display: flex;

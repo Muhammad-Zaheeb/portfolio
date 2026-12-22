@@ -229,6 +229,7 @@ export const research = {
   ],
   // Summary only, until the paper itself can be shared.
   finding: 'We found no relationship between how much they trusted it and how carefully they checked it.',
+  sample: 'The survey used a convenience sample of students in Pakistan.',
   coauthors: [
     'Muqeet Mehmood',
     'Syed Muhammad Hussain Hammad',

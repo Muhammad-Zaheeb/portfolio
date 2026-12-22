@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
 
 // Production URL, e.g. SITE_URL=https://example.com npm run build
 // Canonical links, absolute Open Graph URLs and the sitemap are only emitted when it is set.
@@ -24,7 +23,4 @@ export default defineConfig({
   // The dev toolbar sits on top of the design during review.
   devToolbar: { enabled: false },
   integrations: site ? [sitemap()] : [],
-  vite: {
-    plugins: [tailwindcss()],
-  },
 });

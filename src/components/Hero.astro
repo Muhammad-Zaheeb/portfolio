@@ -1,292 +1,108 @@
 ---
 import { Image } from 'astro:assets';
-import render from '../assets/event-horizon.jpg';
+import still from '../assets/hole.jpg';
 import { site } from '../data/site';
-
-const [given, family] = site.name.split(' ');
-// Letters arrive one after another, 40ms apart, across both lines.
-const letters = (word: string, from: number) => [...word].map((letter, i) => ({ letter, delay: (from + i) * 40 }));
+const [first, last] = site.name.split(' ');
 ---
 
-<section id="top" class="hero" aria-labelledby="hero-title" data-hero>
-  <div class="sky" aria-hidden="true">
-    <div class="fall" data-fall>
-      <Image src={render} alt="" width={1440} height={810} format="webp" quality={82} loading="eager" fetchpriority="high" class="render" />
-    </div>
-    <div class="shade"></div>
-    <div class="dim" data-dim></div>
+<section id="top">
+  {/* Stands in for the live hole. Browsers that draw it never download this. */}
+  <Image src={still} alt="" class="still" widths={[800, 1500]} sizes="(max-width: 820px) 160vw, 64vw" format="webp" loading="lazy" />
+  {/* The visible name is drawn into the sky so it can be bent. This one is for readers, search and browsers without WebGL2. */}
+  <h1>{first}<br />{last}</h1>
+  <div class="intro" data-veil>
+    <p>{site.intro}</p>
+    <p class="go"><a class="btn" href="#work">See the work</a><a class="btn line" href="#contact">Get a quote</a></p>
   </div>
-
-  {/* The gravitational lens the name resolves out of. Its strength eases to zero, then it is removed. */}
-  <svg class="lens" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="name-lens" x="-20%" y="-30%" width="140%" height="160%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.016" numOctaves="1" seed="11" result="field"></feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="field" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-    </filter>
-  </svg>
-
-  <div class="wrap copy">
-    <h1 id="hero-title" class="name display" data-name>
-      <span class="sr-only">{site.name}</span>
-      <span class="line given" aria-hidden="true">
-        {letters(given, 0).map((l) => <span class="letter" style={`animation-delay:${l.delay}ms`}>{l.letter}</span>)}
-      </span>
-      <span class="line" aria-hidden="true">
-        {letters(family, given.length).map((l) => <span class="letter" style={`animation-delay:${l.delay}ms`}>{l.letter}</span>)}
-      </span>
-    </h1>
-    <p class="tagline display after" style="animation-delay:1.3s">{site.tagline}</p>
-    <p class="intro after" style="animation-delay:1.45s">
-      <span class="long">
-        Computer science student at <span class="nowrap">{site.university}</span>, class of {site.classOf}. I build web apps and
-        websites for businesses, and I directed Event Horizon, the black hole behind this text, rendered live in your browser.
-      </span>
-      <span class="short">
-        Computer science student at <span class="nowrap">{site.university}</span>. Web apps and websites for businesses, and a
-        black hole that renders in your browser.
-      </span>
-    </p>
-    <div class="actions after" style="animation-delay:1.6s">
-      <a href="#work" class="btn btn-solid">See the work</a>
-      <a href="#contact" class="btn btn-line">Start a project</a>
-    </div>
-  </div>
-
-  <script is:inline>
-    (() => {
-      const name = document.querySelector('[data-name]');
-      const map = document.querySelector('#name-lens feDisplacementMap');
-      if (!name || !map || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const duration = 1800;
-      let start;
-      const done = () => (name.style.filter = '');
-      const step = (now) => {
-        start ??= now;
-        const k = Math.min((now - start) / duration, 1);
-        map.setAttribute('scale', (64 * (1 - k) ** 3).toFixed(2));
-        if (k < 1) requestAnimationFrame(step);
-        else done();
-      };
-      name.style.filter = 'url(#name-lens)';
-      requestAnimationFrame(step);
-      // Frames do not run in a hidden tab; the name must never be left bent.
-      setTimeout(done, duration + 400);
-    })();
-  </script>
+  <p class="hint">Drag the black hole through my name</p>
 </section>
 
-<script>
-  // Falling in: the render grows and darkens as the page moves past it. The name does not scale.
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (hero) {
-    const fall = hero.querySelector<HTMLElement>('[data-fall]')!;
-    const dim = hero.querySelector<HTMLElement>('[data-dim]')!;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let queued = false;
-    const paint = () => {
-      queued = false;
-      const p = still.matches ? 0 : Math.min(Math.max(window.scrollY / (hero.offsetHeight * 0.9), 0), 1);
-      fall.style.transform = p ? `scale(${(1 + 0.12 * p).toFixed(4)})` : '';
-      dim.style.opacity = (0.72 * p).toFixed(3);
-    };
-    const queue = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(paint);
-    };
-    window.addEventListener('scroll', queue, { passive: true });
-    still.addEventListener('change', queue);
-    queue();
-  }
-</script>
-
 <style>
-  .hero {
+  #top {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    background: var(--void);
-    min-height: clamp(640px, 100vh, 960px);
-    min-height: clamp(640px, calc(100svh + 40px), 960px);
+    height: 100svh;
+    min-height: 560px;
+    /* The still hole runs off the right edge. */
+    overflow-x: clip;
+    touch-action: pan-y;
   }
-  .sky {
+  :global(.gl) #top {
+    cursor: grab;
+  }
+  :global(.gl) #top.held {
+    cursor: grabbing;
+  }
+  h1 {
+    padding: 16vh var(--pad) 0;
+    font-size: min(12.6vw, 27vh);
+    font-weight: 560;
+    font-stretch: 125%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .still {
     position: absolute;
-    inset: 0;
-    overflow: hidden;
-    contain: strict;
+    right: -14vw;
+    top: 66%;
+    z-index: -1;
+    width: 64vw;
+    height: auto;
+    transform: translateY(-50%);
   }
-  .fall,
-  .render,
-  .shade,
-  .dim {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .fall {
-    transform-origin: 50% 36%;
-  }
-  .render {
-    object-fit: cover;
-    object-position: 50% 30%;
-    animation: appear 0.8s ease backwards;
-  }
-  .shade {
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 22%, rgb(0 0 0 / 0) 48%, rgb(0 0 0 / 0.72) 74%, #000 100%);
-  }
-  .dim {
-    background: #000;
-    opacity: 0;
-  }
-  .lens {
-    position: absolute;
-  }
-
-  .copy {
-    position: relative;
-    padding-top: 112px;
-    padding-bottom: 92px;
-    text-align: center;
-  }
-  .name {
-    font-size: clamp(4rem, calc(9.33vw + 43.6px), 11.125rem);
-    font-variation-settings: "opsz" 96;
-    line-height: 0.9;
-    letter-spacing: -0.025em;
-  }
-  .line {
-    display: block;
-  }
-  .given {
-    margin-bottom: 6px;
-    font-size: 0.62em;
-    font-style: italic;
-    letter-spacing: -0.01em;
-  }
-  .letter {
-    animation: resolve 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-  .tagline {
-    margin-top: 34px;
-    font-size: 1.6875rem;
-    font-style: italic;
-    line-height: 1.35;
-  }
-  .intro {
-    max-width: 600px;
-    margin: 14px auto 0;
-    color: var(--bone-3);
-    font-size: 1.0625rem;
-    font-weight: 300;
-  }
-  .short {
+  :global(.gl) .still {
     display: none;
   }
-  .nowrap {
-    white-space: nowrap;
+  :global(.gl) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 34px;
+  .intro {
+    position: absolute;
+    left: var(--pad);
+    bottom: clamp(28px, 6vh, 64px);
+    width: min(31rem, 100% - var(--pad) * 2);
+    display: grid;
+    gap: 22px;
+    cursor: auto;
+  }
+  .intro p:first-child {
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .hint {
+    position: absolute;
+    right: var(--pad);
+    bottom: clamp(28px, 6vh, 64px);
+    color: var(--dim);
+    font-size: 15px;
+    pointer-events: none;
+    transition: opacity 0.6s;
+  }
+  :global(.done) .hint {
+    opacity: 0;
+  }
+  :global(html:not(.gl)) .hint {
+    display: none;
   }
 
-  .after {
-    animation: arrive 0.9s ease backwards;
-  }
-  /* A keyboard visitor who tabs ahead of the animation still sees where they are. */
-  .after:focus-within {
-    animation: none;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes resolve {
-    from {
-      opacity: 0;
-      filter: blur(18px);
-    }
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  @media (max-width: 719px) {
-    .hero {
-      min-height: clamp(640px, 100vh, 760px);
-      min-height: clamp(640px, 100svh, 760px);
-    }
-    .render {
-      object-position: 52% 30%;
-    }
-    /* The text sits over the bright disk here, so the shade starts higher. */
-    .shade {
-      background: linear-gradient(180deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0) 20%, rgb(0 0 0 / 0.42) 46%, rgb(0 0 0 / 0.78) 70%, #000 100%);
-    }
-    .copy {
-      padding-bottom: 40px;
-    }
-    .tagline {
-      margin-top: 20px;
-      font-size: 1.25rem;
-    }
-    .intro {
-      font-size: 0.9375rem;
-    }
-    .long {
+  @media (max-width: 820px) {
+    .hint {
       display: none;
     }
-    .short {
-      display: inline;
+    .still {
+      right: -50vw;
+      top: 54%;
+      width: 160vw;
     }
-    .actions {
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 24px;
-    }
-  }
-  /* Short laptop screens: keep the buttons in view. */
-  @media (min-width: 720px) and (max-height: 820px) {
-    .name {
-      font-size: clamp(5rem, min(calc(9.33vw + 43.6px), 18svh), 11.125rem);
-    }
-    .copy {
-      padding-bottom: 56px;
-    }
-    .tagline {
-      margin-top: 22px;
-    }
-    .actions {
-      margin-top: 24px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .render,
-    .letter,
-    .after {
-      animation: none;
-    }
-  }
-  @media print {
-    .sky {
-      display: none;
-    }
-    .hero {
-      min-height: 0;
-    }
-    .render,
-    .letter,
-    .after {
-      animation: none;
+    .intro .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 0 14px;
     }
   }
 </style>

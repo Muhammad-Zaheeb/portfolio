@@ -1,62 +1,43 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import SmallHole from '../components/SmallHole.astro';
 import { whatsappUrl } from '../data/site';
 ---
 
 <Layout title="Page not found | Muhammad Zaheeb" description="This page does not exist." noindex>
   <Header />
-  <main id="main" class="wrap nf" tabindex="-1">
-    <div class="ring" aria-hidden="true"></div>
-    <h1 class="h1">That page <i>isn’t here.</i></h1>
-    <p class="text">The link may be old, or the address may have a typo.</p>
-    <div class="actions">
-      <a href="/" class="btn btn-solid">Go to the home page</a>
-      <a href="/#work" class="btn btn-line">See the work</a>
-      <a href={whatsappUrl} class="btn btn-line">Message me on WhatsApp</a>
-    </div>
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="view"><SmallHole /></div>
+    <h1>That page isn’t here</h1>
+    <p>The link may be old, or the address may have a typo.</p>
+    <p class="go">
+      <a href="/" class="btn">Go to the home page</a>
+      <a href="/#work" class="btn line">See the work</a>
+      <a href={whatsappUrl} class="btn line">Message me on WhatsApp</a>
+    </p>
   </main>
-  <Footer />
 </Layout>
 
 <style>
-  .nf {
-    min-height: 70vh;
-    padding-block: clamp(56px, 9vw, 120px);
-    text-align: center;
+  main {
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    padding-bottom: 72px;
   }
-  /* A bare photon ring: a thin circle of disk light around nothing. */
-  .ring {
-    width: clamp(96px, 14vw, 150px);
-    aspect-ratio: 1;
-    margin: 0 auto 48px;
-    border: 1px solid var(--disk);
-    border-radius: 50%;
-    background: var(--void);
-    box-shadow:
-      0 0 44px rgb(217 165 102 / 0.25),
-      inset 0 0 24px rgb(217 165 102 / 0.16);
+  .view {
+    width: 100%;
+  }
+  .view :global(.hole) {
+    height: clamp(260px, 46vh, 460px);
   }
   h1 {
-    max-width: 900px;
-    margin-inline: auto;
-    /* Room between the descender above and the italic below. */
-    line-height: 1.08;
-  }
-  i {
-    display: block;
-  }
-  .text {
-    margin-top: 24px;
-    color: var(--bone-2);
-    font-weight: 300;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 40px;
+    margin: 0;
+    font-size: clamp(40px, 7vw, 104px);
+    font-weight: 560;
+    font-stretch: 118%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
   }
 </style>

@@ -1,0 +1,145 @@
+---
+import { extraCosts, services, terms } from '../data/site';
+---
+
+<section id="prices" aria-labelledby="prices-title">
+  <div class="wrap">
+    <div data-veil>
+      <h2 id="prices-title">What it costs</h2>
+      <fieldset>
+        <legend><span class="scripted">Choose one and I'll start the message for you</span></legend>
+        {
+          services.map((s) => (
+            <label>
+              <input type="radio" name="tier" value={s.title} checked={s.featured} />
+              <b>${s.price}</b>
+              <span>
+                <strong>{s.title}</strong>
+                {s.summary}
+              </span>
+              <i>{s.time}</i>
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+    <div data-veil>
+      <p class="fact">These are starting prices. You get a fixed one in writing before I begin.</p>
+      <ul>
+        {
+          terms.map((t) => (
+            <li>
+              <strong>{t.title}</strong>
+              {t.text}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="fact">{extraCosts}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: 64vh 16vh;
+  }
+  :global(html:not(.gl)) section {
+    padding-block: 18vh 10vh;
+  }
+  fieldset {
+    margin: 26px 0 22px;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0 0 22px;
+    color: var(--dim);
+  }
+  :global(html:not(.js)) .scripted {
+    display: none;
+  }
+  label {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(150px, 3fr) minmax(0, 7fr) 8rem;
+    gap: 8px 28px;
+    align-items: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--rule);
+    cursor: pointer;
+  }
+  label:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  b {
+    color: #77819a;
+    font-size: clamp(44px, 6.4vw, 92px);
+    font-weight: 500;
+    font-stretch: 122%;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    transition: color 0.25s;
+  }
+  strong {
+    display: block;
+    color: var(--star);
+    font-size: 19px;
+    font-weight: 560;
+  }
+  span {
+    color: var(--dim);
+  }
+  i {
+    color: var(--dim);
+    font-style: normal;
+    text-align: right;
+  }
+  label:hover b {
+    color: var(--star);
+  }
+  label:has(:checked) b {
+    color: var(--ember);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--ice);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    margin: 56px 0 28px;
+    color: var(--dim);
+  }
+  li strong {
+    margin-bottom: 4px;
+  }
+  @media (max-width: 820px) {
+    section {
+      padding-block: 38vh 12vh;
+    }
+    label {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    label span {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 20px;
+      font-size: 15px;
+    }
+  }
+</style>

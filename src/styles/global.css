@@ -1,275 +1,208 @@
-@import "tailwindcss";
-@import "@fontsource-variable/bodoni-moda/opsz.css";
-@import "@fontsource-variable/bodoni-moda/opsz-italic.css";
-@import "@fontsource/ibm-plex-sans/latin-300.css";
-@import "@fontsource/ibm-plex-sans/latin-400.css";
-@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
-/* Width-matched fallbacks keep the layout still while the web fonts load. */
+/* The same file pinned to its widest cut, for the name drawn on the canvas: not every browser lets a canvas pick a width. */
 @font-face {
-  font-family: "Bodoni Fallback";
-  src: local("Times New Roman");
-  size-adjust: 106%;
+  font-family: "Archivo Wide";
+  font-weight: 100 900;
+  font-stretch: 125%;
+  font-display: swap;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
 }
+/* Width-matched, so the layout holds still while Archivo loads. */
 @font-face {
-  font-family: "Bodoni Fallback";
-  font-style: italic;
-  src: local("Times New Roman Italic");
-  size-adjust: 106%;
-}
-@font-face {
-  font-family: "Plex Fallback";
+  font-family: "Archivo Fallback";
   src: local("Arial");
-  size-adjust: 102%;
+  size-adjust: 99%;
 }
 
-/* ---------- Singularity: black sky, bone text, the accretion disk as the one accent ---------- */
+/* Black is real black: it's space. Ice and ember are the two ends of the disk's Doppler shift. */
 :root {
-  --void: #000;
-  /* The lower half of the page: the sepia shadow under the disk. */
-  --deep: #0d0a07;
-  --bone: #efe7da;
-  --bone-2: #d9d0c2;
-  --bone-3: #cfc6b8;
-  --dust: #9b9284;
-  --rule: #2e2820;
-  --disk: #d9a566;
-  /* Edges of form controls: 3:1 or better against both grounds. */
-  --edge: #756c5e;
-  --error: #f0a58a;
-
-  --font-display: "Bodoni Moda Variable", "Bodoni Fallback", Didot, serif;
-  --font-body: "IBM Plex Sans", "Plex Fallback", system-ui, sans-serif;
-
-  /* 22px on a 390px phone, 96px from 1440px up. */
-  --pad: clamp(20px, calc(7.05vw - 5.5px), 96px);
-
   color-scheme: dark;
+  --star: #f1f4fa;
+  --dim: #a9b2c3;
+  --ice: #bfd8ff;
+  --ember: #ff8a4c;
+  --rule: #ffffff2e;
+  /* Edges of form fields: 3:1 or better on black. */
+  --edge: #7c8597;
+  --error: #ffb0a3;
+  --pad: clamp(20px, 5vw, 80px);
+  --font: "Archivo Variable", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
 }
 
-@theme inline {
-  --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: #000;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--star);
+  font: 400 17px/1.55 var(--font);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ol,
+ul {
+  list-style: none;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 560;
+  font-stretch: 118%;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* The skip link's target takes focus without a ring around the whole page. */
+main:focus {
+  outline: none;
+}
+::selection {
+  background: var(--ice);
+  color: #000;
 }
 
-@layer base {
-  html {
-    background: var(--deep);
-    color: var(--bone);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
+.wrap {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.fact,
+.wake {
+  color: var(--dim);
+  font-size: 16px;
+}
+.wake {
+  font-size: 14px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-color: var(--ice);
+}
+.links a:hover {
+  color: var(--ice);
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 1px solid var(--star);
+  border-radius: 99px;
+  background: var(--star);
+  color: #000;
+  font: inherit;
+  font-weight: 560;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--ice);
+  background: var(--ice);
+}
+.btn.line {
+  border-color: #fff7;
+  background: #0008;
+  color: var(--star);
+}
+.btn.line:hover {
+  background: var(--star);
+  color: #000;
+}
+.nb {
+  white-space: nowrap;
+}
+.sr-only,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+}
+
+@media (max-width: 820px) {
   body {
-    background: var(--deep);
-    font-size: 1rem;
-    line-height: 1.6;
-    /* Decorative layers may bleed; the page never scrolls sideways. */
-    overflow-x: clip;
-  }
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-    overflow-wrap: break-word;
-  }
-  p,
-  li,
-  dd {
-    text-wrap: pretty;
-  }
-  a {
-    color: inherit;
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: 1px;
-    transition:
-      color 0.3s,
-      border-color 0.3s;
-  }
-  ::selection {
-    background: var(--disk);
-    color: #000;
-  }
-  :focus-visible {
-    outline: 2px solid var(--disk);
-    outline-offset: 3px;
-  }
-  /* The target of the skip link takes focus without drawing a ring around the whole page. */
-  main:focus {
-    outline: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-delay: 0s !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      transition-delay: 0s !important;
-    }
+    font-size: 16px;
   }
 }
-
-@layer components {
-  .wrap {
-    width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
-    padding-inline: var(--pad);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-
-  .display {
-    font-family: var(--font-display);
-    font-weight: 400;
-  }
-  .h1 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(3rem, 8vw, 7rem);
-    line-height: 0.95;
-    letter-spacing: -0.025em;
-  }
-  .h2 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2.5rem, 4.5vw, 4rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-  }
-
-  /* Section heading with a short note on the same baseline. */
-  .sechead {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 40px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .sechead p {
-    color: var(--dust);
-  }
-
-  /* Pill buttons */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 50px;
-    padding: 10px 30px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
-    font-weight: 400;
-    line-height: 1.3;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color 0.3s,
-      color 0.3s,
-      border-color 0.3s;
-  }
-  .btn-solid {
-    border-color: var(--bone);
-    background: var(--bone);
-    color: #140f0a;
-  }
-  .btn-solid:hover {
-    border-color: var(--disk);
-    background: var(--disk);
-  }
-  .btn-line {
-    border-color: rgb(239 231 218 / 0.55);
-    color: var(--bone);
-  }
-  .btn-line:hover {
-    border-color: var(--disk);
-    color: var(--disk);
-  }
-
-  /* A text link underlined in the disk colour. */
-  .link {
-    display: inline-block;
-    padding-block: 6px 4px;
-    border-bottom: 1px solid var(--disk);
-    text-decoration: none;
-  }
-  .link:hover {
-    color: var(--disk);
-  }
-
-  /* Standalone text links get a comfortable target on touch screens. */
-  .tap {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .skip:not(:focus) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
-
-/* Cross-document view transitions: no router, no script. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 @media print {
   :root {
-    --void: #fff;
-    --deep: #fff;
-    --bone: #000;
-    --bone-2: #222;
-    --bone-3: #333;
-    --dust: #444;
-    --disk: #000;
+    --star: #000;
+    --dim: #444;
+    --ice: #000;
+    --ember: #000;
     --rule: #bbb;
-    --edge: #777;
     color-scheme: light;
   }
-  html,
-  body {
-    background: #fff !important;
-    font-size: 11pt;
+  html {
+    background: #fff;
   }
+  canvas,
+  nav,
   .no-print {
     display: none !important;
-  }
-  .btn {
-    min-height: 0;
-    border: 1px solid #777;
-    background: none !important;
-    color: #000 !important;
-  }
-  a[href^="http"]:not([href*="wa.me"])::after {
-    content: " (" attr(href) ")";
-    font-size: 0.85em;
-    word-break: break-all;
-  }
-  h1,
-  h2,
-  h3 {
-    break-after: avoid;
   }
 }

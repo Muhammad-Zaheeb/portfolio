@@ -1,9 +1,6 @@
 ---
 import '../styles/global.css';
-import displayUrl from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
-import italicUrl from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
-import lightUrl from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-300-normal.woff2?url';
-import sansUrl from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { site } from '../data/site';
 
 interface Props {
@@ -24,7 +21,7 @@ const {
   description = site.description,
   og = 'home',
   ogType = 'website',
-  ogAlt = 'Muhammad Zaheeb. Software that bends to the rules. A rendered black hole behind the name.',
+  ogAlt = 'The name Muhammad Zaheeb, bent by the gravity of a glowing black hole beside it.',
   jsonLd = [],
   noindex = false,
 } = Astro.props;
@@ -67,16 +64,24 @@ const ogImage = abs(`/og/${og}.jpg`);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
 
-    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={italicUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={lightUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    {
+      /* Assume the sky will work, so the plain version never flashes. The page script, or its failure to load, corrects this. */
+    }
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        root.classList.add('js');
+        if (window.WebGL2RenderingContext) root.classList.add('gl');
+        addEventListener('error', (e) => e.target.tagName === 'SCRIPT' && root.classList.remove('gl'), true);
+      }
+    </script>
     <slot name="head" />
 
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
   </head>
-  <body class="min-h-screen">
-    <a href="#main" class="skip btn btn-solid no-print fixed left-3 top-3 z-50">Skip to content</a>
+  <body>
+    <a href="#main" class="skip btn no-print">Skip to content</a>
     <slot />
   </body>
 </html>

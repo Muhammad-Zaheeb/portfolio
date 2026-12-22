@@ -2,11 +2,12 @@
 
 export const site = {
   name: 'Muhammad Zaheeb',
-  title: 'Muhammad Zaheeb | Software that bends to the rules',
+  title: 'Muhammad Zaheeb | Web developer',
   description:
-    'Muhammad Zaheeb, BS Computer Science student at FAST-NUCES. Director of Event Horizon, a live black hole renderer, and builder of web apps and small-business websites from $100.',
+    'Muhammad Zaheeb, computer science student at FAST-NUCES. Web apps and websites for businesses, from $100.',
   jobTitle: 'Web developer',
-  tagline: 'Software that bends to the rules.',
+  intro:
+    "I'm a computer science student who builds web apps, and websites for businesses that need customers to find them.",
   degree: 'BS Computer Science',
   university: 'FAST-NUCES',
   classOf: 2028,
@@ -26,27 +27,22 @@ export const web3formsEndpoint = 'https://api.web3forms.com/submit';
 
 export const budgets = ['Under $250', '$250 to $500', '$500 to $1,000', 'Over $1,000', 'Not sure yet'];
 
-export const whatsappUrl = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
 export const mailUrl = `mailto:${site.email}`;
 
 export const nav = [
   { label: 'Work', href: '/#work' },
   { label: 'Research', href: '/#research' },
-  { label: 'Services', href: '/#services' },
+  { label: 'Prices', href: '/#prices' },
+  { label: 'Contact', href: '/#contact' },
 ];
-export const startLink = { label: 'Start a project', href: '/#contact' };
 
 export interface Project {
   slug: 'event-horizon' | 'novachat' | 'campusflow' | 'gali-nau';
   title: string;
-  /** Short category shown beside the title. */
-  kind: string;
   /** One or two sentences for the case study header and social cards. */
   summary: string;
-  /** Line shown on the home page when the project is brought forward. */
-  card: string;
-  /** Proof and stack line shown on the home page. */
-  facts: string;
+  /** What the home page says: the pitch, one supporting fact, and the label on the live link. */
+  home: { text: string; fact: string; open: string };
   type: string;
   role?: string;
   stackShort: string;
@@ -66,16 +62,18 @@ export interface Project {
   outcome: string;
 }
 
-const freeHostNote = 'Free-hosted apps can take about a minute to wake up on the first visit.';
+const freeHostNote = 'Free hosting, so the first visit can take a minute to wake.';
 
 export const projects: Project[] = [
   {
     slug: 'event-horizon',
     title: 'Event Horizon',
-    kind: 'Black hole renderer',
     summary: 'A real-time black hole you can fly around, rendered with general relativity in your browser.',
-    card: 'A real-time black hole you can fly around, rendered with general relativity in your browser.',
-    facts: 'Live demo and public source. WebGL2 and GLSL.',
+    home: {
+      text: 'A black hole you can fly around in a browser tab. Nothing is painted on. Each pixel follows a ray of light through curved space, so the strange picture comes out of the physics.',
+      fact: 'The idea and direction are mine. The code was written by Claude, as the project credits. The one on this page is a lighter version made for this site.',
+      open: 'Fly the full one',
+    },
     type: 'Personal project',
     role: 'Conceived and directed',
     stackShort: 'WebGL2, GLSL, JavaScript',
@@ -105,15 +103,17 @@ export const projects: Project[] = [
   {
     slug: 'novachat',
     title: 'NovaChat',
-    kind: 'Real-time chat',
     summary: 'A real-time chat app with friend requests, group chats, photos, files and voice messages.',
-    card: 'Chat with friend requests, groups, photos, files and voice messages, delivered live.',
-    facts: '94 backend tests, CI. React, TypeScript, FastAPI, PostgreSQL.',
+    home: {
+      text: 'Real-time chat. Messages, typing and read receipts arrive as they happen, and only people you accept can write to you.',
+      fact: '94 backend tests run on every change. React, TypeScript, FastAPI, PostgreSQL and WebSockets.',
+      open: 'Open NovaChat',
+    },
     type: 'Personal project',
     stackShort: 'React, TypeScript, Python, FastAPI, PostgreSQL, WebSockets',
     live: 'https://novachat-v022.onrender.com',
     repos: [{ label: 'Source on GitHub', href: 'https://github.com/Muhammad-Zaheeb/NovaChat' }],
-    imageAlt: 'NovaChat sign-in screen with the line "Conversations with the people you choose."',
+    imageAlt: 'NovaChat sign-in screen: Conversations with the people you choose',
     hostNote: freeHostNote,
     seoDescription:
       'Case study: NovaChat, a real-time chat app built with React, TypeScript, FastAPI, PostgreSQL and WebSockets.',
@@ -135,10 +135,12 @@ export const projects: Project[] = [
   {
     slug: 'campusflow',
     title: 'CampusFlow',
-    kind: 'Task manager',
     summary: 'A task manager for students that shows what is due today, what is overdue and what is done.',
-    card: 'A task manager for students: what is due today, what is overdue, what is done.',
-    facts: '30 backend tests, CI. React, TypeScript, FastAPI, PostgreSQL.',
+    home: {
+      text: 'A task manager for students. It answers three questions: what is due today, what is late, and what is done.',
+      fact: '30 backend tests. A React front end and a separate FastAPI service, deployed on their own.',
+      open: 'Open CampusFlow',
+    },
     type: 'Personal project',
     stackShort: 'React, TypeScript, Python, FastAPI, PostgreSQL',
     live: 'https://campusflow-frontend-blond.vercel.app',
@@ -147,7 +149,7 @@ export const projects: Project[] = [
       { label: 'Back end on GitHub', href: 'https://github.com/Muhammad-Zaheeb/campusflow' },
       { label: 'API docs', href: 'https://campusflow-uoi7.onrender.com/docs' },
     ],
-    imageAlt: 'CampusFlow log-in screen with email and password fields',
+    imageAlt: 'CampusFlow log-in screen: Your assignments and deadlines are waiting',
     hostNote: freeHostNote,
     seoDescription:
       'Case study: CampusFlow, a student task manager with a React front end on Vercel and a FastAPI back end on Render.',
@@ -169,11 +171,13 @@ export const projects: Project[] = [
   {
     slug: 'gali-nau',
     title: 'Gali Nau',
-    kind: 'Cafe site concept',
     summary:
       'A loud, playful sample website for a fictional cafe: an illustrated street you can poke, a menu you build an order from, a chai you mix yourself, and the order sent on WhatsApp.',
-    card: 'A made-up cafe on Lane Nine. Order from the menu and the tray writes your WhatsApp message.',
-    facts: 'Concept demo of a fictional cafe. Astro and original SVG.',
+    home: {
+      text: "What a cafe's website could be. Pick from the menu, mix your own chai, and the tray writes the WhatsApp order for you.",
+      fact: "A concept for a cafe that doesn't exist, not a client job. Every drawing is original.",
+      open: 'Visit the cafe',
+    },
     type: 'Concept demo, fictional cafe',
     stackShort: 'Astro, Tailwind CSS, TypeScript, original SVG',
     live: 'https://gali-nau.vercel.app',
@@ -201,71 +205,30 @@ export const projects: Project[] = [
   },
 ];
 
-/** What the annotated plate of the Event Horizon render points out, in order. */
+/** What to look for in the Event Horizon render. */
 export const plateNotes = [
   'Photon ring: light that has circled the hole before reaching you',
   'The far side of the disk, bent up and over the shadow by gravity',
   'Every pixel traced through curved spacetime, each frame',
 ];
 
-export interface IndexEntry {
-  /** Case study slug, which also picks the thumbnail. The text editor has neither. */
-  slug?: Exclude<Project['slug'], 'event-horizon'>;
-  title: string;
-  text: string;
-  /** Shorter description for narrow screens. */
-  short?: string;
-  proof: string;
-  stack: string;
-  href: string;
-}
-
-/** The index of other work under Event Horizon. */
-export const workIndex: IndexEntry[] = [
-  {
-    slug: 'novachat',
-    title: 'NovaChat',
-    text: 'Chat with friend requests, groups, photos, files and voice messages, delivered live.',
-    short: 'Real-time chat with groups, files and voice messages.',
-    proof: '94 backend tests, CI',
-    stack: 'React, TypeScript, FastAPI, PostgreSQL, WebSockets',
-    href: '/work/novachat/',
-  },
-  {
-    slug: 'campusflow',
-    title: 'CampusFlow',
-    text: 'A task manager for students: what is due today, what is overdue, what is done.',
-    short: 'Task manager for students.',
-    proof: '30 backend tests, CI',
-    stack: 'React, TypeScript, FastAPI, PostgreSQL',
-    href: '/work/campusflow/',
-  },
-  {
-    slug: 'gali-nau',
-    title: 'Gali Nau',
-    text: 'A concept cafe site: order from the menu and the tray writes your WhatsApp message.',
-    short: 'Concept cafe site with a WhatsApp order tray.',
-    proof: 'Concept, not a client',
-    stack: 'Astro, Tailwind CSS, original SVG',
-    href: '/work/gali-nau/',
-  },
-  {
-    title: 'Text editor',
-    text: 'A text editor in C++ that stores and edits its text in a linked list.',
-    proof: 'Data structures',
-    stack: 'C++',
-    href: 'https://github.com/Muhammad-Zaheeb/linked-list-text-editor',
-  },
-];
+export const editor = {
+  title: 'A text editor, from the inside',
+  text: 'A terminal text editor in C++, where every letter is a node holding on to its neighbours. Type here to see how it stores a line.',
+  source: 'https://github.com/Muhammad-Zaheeb/linked-list-text-editor',
+  sample: 'hold on',
+};
 
 export const research = {
-  title: 'Reported code-verification practices in AI-assisted programming: an exploratory survey in Pakistan',
-  /** Shorter title for narrow screens. */
-  shortTitle: 'Reported code-verification practices in AI-assisted programming',
-  status: 'Working paper, not yet submitted',
+  /** Every student is one point in orbit around the black hole. */
   students: 107,
-  /** Spearman's rho between reported trust and the verification index. */
-  rho: -0.02,
+  answers: [
+    { percent: 49, text: 'trusted the code a lot or completely' },
+    { percent: 44, text: 'often or always read it before using it' },
+    { percent: 76, text: 'changed little or nothing in the last code they used' },
+  ],
+  // Summary only, until the paper itself can be shared.
+  finding: 'We found no relationship between how much they trusted it and how carefully they checked it.',
   coauthors: [
     'Muqeet Mehmood',
     'Syed Muhammad Hussain Hammad',
@@ -273,53 +236,51 @@ export const research = {
     'Muhammad Hammad Kashif',
     'Najmul Hassan',
   ],
-  // Summary only, until the paper itself can be shared.
-  summary: [
-    'A survey of a convenience sample of 107 students in Pakistan about how they use AI and how they check the code it generates.',
-    '49% trusted the generated code a lot or completely, 44% reported reading it often or always before including it, and 76% reported changing none or only a little of the last code they included.',
-    'No relationship was detected between reported trust and a verification index (rho\u00a0=\u00a0−0.02). Verification was positively related to programming experience (rho\u00a0=\u00a00.33).',
-  ],
 };
 
-export const recognition = [
-  { when: 'Oct 2024 to present', title: 'Member, IEEE Society and AWS Society', short: 'IEEE Society and AWS Society', detail: 'FAST-NUCES' },
-  { when: '2024', title: 'Decoration and security teams', short: 'NUTEC decoration and security', detail: 'NUTEC 2024, FAST-NUCES', shortDetail: 'FAST-NUCES' },
-  { when: 'Volunteer', title: 'Flood relief', detail: 'Al-Khidmat' },
-];
+export const about = {
+  text: 'Most days that means React and TypeScript in front, Python, FastAPI and PostgreSQL behind, and C++ for data structures.',
+  roles: [
+    ['IEEE Society and AWS Society', 'Member since October 2024'],
+    ['NUTEC 2024', 'Decoration and security teams'],
+    ['Al-Khidmat', 'Flood relief volunteer'],
+  ],
+};
 
 export const services = [
   {
     title: 'Business website',
     price: 100,
     time: '1 to 2 weeks',
-    summary: 'Up to five pages, mobile first, WhatsApp built in.',
+    summary: 'Up to five pages, built for phones first, with WhatsApp on every page',
   },
   {
     title: 'Menu or booking site',
     price: 150,
     time: 'About 2 weeks',
-    summary: 'For cafes, clinics and shops that list prices or take appointments.',
-    /** Highlighted until the visitor picks another. */
+    summary: 'For cafes, clinics and shops that list prices or take appointments',
+    /** Selected until the visitor picks another. */
     featured: true,
   },
   {
     title: 'Custom web app',
     price: 350,
     time: '3 to 6 weeks',
-    summary: 'Logins, dashboards, bookings and admin tools.',
+    summary: 'Logins, dashboards, bookings and admin tools',
   },
 ];
 
-/** A WhatsApp message that already names the package. */
-export const tierMessage = (title: string) => `Hi Zaheeb, I’d like a ${title.toLowerCase()}. I saw your portfolio.`;
-export const whatsappLink = (message: string) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
-
 // Real policies only, confirmed by the owner.
 export const terms = [
-  { title: 'You own everything', text: 'The site, its code, its content and the domain are yours once the final payment is made.' },
-  { title: 'Half now, half at launch', text: '50% upfront to begin, the other 50% when the site goes live.' },
-  { title: 'Two rounds of changes', text: 'With a live preview every week, so changes come early while they are easy.' },
-  { title: '30 days of free fixes', text: 'If anything breaks in the first month after launch, I fix it for free.' },
+  { title: 'You own it', text: 'The site, code, content and domain are yours after the last payment.' },
+  { title: 'Half first, half at launch', text: 'You see a live preview every week in between.' },
+  { title: 'Two rounds of changes', text: 'Included in the price.' },
+  { title: '30 days of free fixes', text: 'If something breaks after launch, I repair it.' },
 ];
-export const extraCosts =
-  'Hosting and the domain cost extra: you pay for them directly, in your own name. I set everything up, and where a free hosting plan is enough, I use it.';
+
+export const extraCosts = 'Hosting and the domain are separate. You pay for them in your own name, and I set them up.';
+
+/** The message the visitor sends, built around the package they chose. */
+export const draft = { before: 'Hi Zaheeb, I need a ', after: '. Can we talk about it?' };
+export const whatsappLink = (message: string) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export const whatsappUrl = whatsappLink(site.whatsappMessage);

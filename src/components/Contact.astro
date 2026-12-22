@@ -1,447 +1,225 @@
 ---
-import { Image } from 'astro:assets';
-import render from '../assets/event-horizon.jpg';
-import { site, whatsappUrl, mailUrl, web3formsKey, web3formsEndpoint, budgets } from '../data/site';
+import { budgets, draft, mailUrl, services, site, web3formsEndpoint, web3formsKey, whatsappLink, whatsappUrl } from '../data/site';
 
-interface Props {
-  /** Shorter heading for the end of case study pages. */
-  compact?: boolean;
-}
-const { compact = false } = Astro.props;
+const featured = services.find((s) => s.featured) ?? services[0];
+const need = featured.title.toLowerCase();
 ---
 
-<section id="contact" class:list={['contact', { compact }]} aria-labelledby="contact-title" data-contact>
-  {/* The render returns, cut to a circle around the shadow and turning very slowly. */}
-  <div class="hole" aria-hidden="true">
-    <div class="spin">
-      <Image src={render} alt="" width={1440} height={810} format="webp" quality={78} loading="lazy" />
-    </div>
-  </div>
+{/* Tall, so there is room to fall in. The link lands on the words, at the bottom of the fall. */}
+<section class="fall" aria-labelledby="contact-title">
+  <div class="wrap" id="contact">
+    <h2 id="contact-title" data-veil=".13">Tell me what you need</h2>
+    <div class="ways" data-veil>
+      <p class="draft" id="draft">{draft.before}<em>{need}</em>{draft.after}</p>
+      <p class="go"><a class="btn" id="wa" href={whatsappLink(draft.before + need + draft.after)}>Send it on WhatsApp</a></p>
+      <p class="direct"><a href={`tel:+${site.whatsappNumber}`}>{site.whatsappDisplay}</a><a href={mailUrl}>{site.email}</a></p>
 
-  <div class="wrap content">
-    <h2 id="contact-title" class="display">
-      {compact ? <>Have a project <i>in mind?</i></> : <>Tell me what <i>you need.</i></>}
-    </h2>
+      <details class="no-print">
+        <summary>Or send an enquiry</summary>
+        <form action={web3formsEndpoint} method="POST" data-enquiry>
+          <p class="fact">Tell me a little about what you need. I will reply by email or WhatsApp. All fields except budget are required.</p>
 
-    <div class="ways">
-      <p class="way">
-        <span class="label" data-about>WhatsApp, usually the fastest</span>
-        <a href={whatsappUrl} rel="noopener" data-whatsapp><span class="prefix">WhatsApp </span>{site.whatsappDisplay}</a>
-      </p>
-      <p class="way">
-        <span class="label">Email</span>
-        <a href={mailUrl} class="email">{site.email}</a>
-      </p>
-    </div>
+          <input type="hidden" name="access_key" value={web3formsKey} />
+          <input type="hidden" name="subject" value="New enquiry from the portfolio site" />
+          <input type="hidden" name="from_name" value="Portfolio contact form" />
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
 
-    <details class="enquiry no-print">
-      <summary><span class="link">Or send an enquiry from here</span></summary>
-      <form action={web3formsEndpoint} method="POST" data-enquiry>
-        <p class="form-note">Tell me a little about what you need. I will reply by email or WhatsApp. All fields except budget are required.</p>
-
-        <input type="hidden" name="access_key" value={web3formsKey} />
-        <input type="hidden" name="subject" value="New enquiry from the portfolio site" />
-        <input type="hidden" name="from_name" value="Portfolio contact form" />
-        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
-
-        <div class="fields">
           <div class="field">
             <label for="f-name">Your name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" />
-            <p id="f-name-err" class="err" data-err></p>
+            <p id="f-name-err" class="err"></p>
           </div>
           <div class="field">
             <label for="f-email">Your email</label>
             <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" />
-            <p id="f-email-err" class="err" data-err></p>
+            <p id="f-email-err" class="err"></p>
           </div>
-          <div class="field wide">
-            <label for="f-budget">Budget <span class="opt">(optional, in USD)</span></label>
+          <div class="field">
+            <label for="f-package">What you need</label>
+            <select id="f-package" name="package" autocomplete="off">
+              {services.map((s) => <option selected={s === featured}>{s.title}</option>)}
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-budget">Budget in USD (optional)</label>
             <select id="f-budget" name="budget" autocomplete="off">
               <option value="">Choose a range</option>
-              {budgets.map((b) => <option value={b}>{b}</option>)}
+              {budgets.map((b) => <option>{b}</option>)}
             </select>
           </div>
           <div class="field wide">
             <label for="f-message">Your message</label>
-            <textarea id="f-message" name="message" rows="5" minlength="20" required aria-describedby="f-message-err"></textarea>
-            <p id="f-message-err" class="err" data-err></p>
+            <textarea id="f-message" name="message" rows="4" minlength="20" required aria-describedby="f-message-err"></textarea>
+            <p id="f-message-err" class="err"></p>
           </div>
-        </div>
 
-        <button type="submit" class="btn btn-line send" data-submit>Send enquiry</button>
-        <div class="status" role="status" aria-live="polite" data-status tabindex="-1"></div>
-        <template data-fallback>
-          <a href={whatsappUrl}>WhatsApp</a> or <a href={mailUrl}>{site.email}</a>
-        </template>
-      </form>
-    </details>
+          <button type="submit" class="btn" data-submit>Send enquiry</button>
+          <div class="status" role="status" aria-live="polite" data-status></div>
+          <template data-fallback><a href={whatsappUrl}>WhatsApp</a> or <a href={mailUrl}>{site.email}</a></template>
+        </form>
+      </details>
+    </div>
   </div>
 </section>
 
 <script>
-  import { whileVisible } from '../scripts/while-visible';
-  const contact = document.querySelector<HTMLElement>('[data-contact]');
-  if (contact) {
-    whileVisible(
-      contact,
-      () => (contact.dataset.motion = 'running'),
-      () => (contact.dataset.motion = 'paused'),
-    );
-  }
-</script>
-
-<script>
-  const form = document.querySelector<HTMLFormElement>('form[data-enquiry]');
-  if (form) {
-    form.noValidate = true;
-    const status = form.querySelector<HTMLElement>('[data-status]')!;
-    const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-    const fallback = form.querySelector<HTMLTemplateElement>('[data-fallback]')!;
-    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
-
-    const messageFor = (el: HTMLInputElement | HTMLTextAreaElement): string => {
-      const v = el.validity;
-      if (v.valid) return '';
-      if (el.name === 'name') return 'Please enter your name.';
-      if (el.name === 'email') return v.valueMissing ? 'Please enter your email address.' : 'Please enter a valid email address, like name@example.com.';
-      if (v.valueMissing) return 'Please write a short message.';
-      return `Please write at least ${el.minLength} characters so I know what you need.`;
-    };
-    const check = (el: HTMLInputElement | HTMLTextAreaElement): boolean => {
-      if (el.name === 'message') el.value.trim().length < el.minLength && el.setCustomValidity('short');
-      const msg = messageFor(el);
-      el.setCustomValidity('');
-      const err = form.querySelector<HTMLElement>('#' + el.id + '-err')!;
-      err.textContent = msg;
-      if (msg) el.setAttribute('aria-invalid', 'true');
-      else el.removeAttribute('aria-invalid');
-      return !msg;
-    };
-    fields.forEach((el) => {
-      el.addEventListener('blur', () => { if (el.value) check(el); });
-      el.addEventListener('input', () => { if (el.getAttribute('aria-invalid')) check(el); });
-    });
-
-    const show = (text: string, withFallback = false) => {
-      status.replaceChildren(text);
-      if (withFallback) status.append(' ', ...fallback.content.cloneNode(true).childNodes, '.');
-    };
-
-    form.addEventListener('submit', async (event) => {
-      const results = fields.map(check);
-      const firstBad = fields[results.indexOf(false)];
-      event.preventDefault();
-      if (firstBad) {
-        show('Please fix the highlighted fields and send again.');
-        firstBad.focus();
-        return;
-      }
-      button.disabled = true;
-      button.textContent = 'Sending...';
-      show('Sending your enquiry...');
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new FormData(form),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) throw new Error('rejected');
-        form.reset();
-        show('Thank you. Your message has been sent. I will reply by email or WhatsApp.');
-        button.textContent = 'Sent';
-      } catch {
-        show('Sorry, that did not send. Your message is still in the form. You can try again, or reach me on', true);
-        button.disabled = false;
-        button.textContent = 'Send enquiry';
-      }
-    });
-  }
+  import '../scripts/enquiry';
 </script>
 
 <style>
-  .contact {
-    --top: clamp(56px, 7.7vw, 110px);
-    position: relative;
-    overflow: hidden;
-    padding-block: var(--top) 56px;
-    background: var(--deep);
-    scroll-margin-top: calc(-1 * var(--top) + 24px);
+  .fall {
+    padding-top: 110vh;
   }
-  .content {
-    position: relative;
+  :global(html:not(.gl)) .fall {
+    padding-top: 0;
+  }
+  /* Centred on the screen by padding, so nothing above the enquiry form moves when it opens. */
+  .wrap {
+    --half: 246px;
+    display: grid;
+    align-content: start;
+    gap: 34px;
+    min-height: 100svh;
+    padding-block: max(90px, 50svh - var(--half)) 56px;
   }
   h2 {
-    max-width: 820px;
-    font-size: clamp(3.25rem, 8.9vw, 8rem);
-    line-height: 0.95;
-    letter-spacing: -0.025em;
+    justify-self: start;
+    font-size: clamp(44px, 8vw, 124px);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
   }
-  .compact h2 {
-    font-size: clamp(2.75rem, 5.6vw, 5rem);
-  }
-  i {
-    font-style: inherit;
-  }
-
-  /* Phones: two full-width buttons. */
   .ways {
     display: grid;
-    gap: 10px;
-    margin-top: 28px;
+    gap: 34px;
+    width: min(100%, 680px);
   }
-  .label {
-    display: none;
+  .draft {
+    max-width: 34ch;
+    color: var(--dim);
+    font-size: clamp(20px, 2.1vw, 28px);
+    line-height: 1.4;
   }
-  .way a {
+  .draft em {
+    color: var(--ember);
+    font-style: normal;
+  }
+  .direct {
     display: flex;
+    flex-wrap: wrap;
+    gap: 4px 36px;
+    font-size: 18px;
+  }
+  .direct a {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-height: 50px;
-    padding: 10px 18px;
-    border: 1px solid rgb(239 231 218 / 0.55);
-    border-radius: 999px;
-    font-size: 0.9375rem;
-    text-align: center;
-    text-decoration: none;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .way:first-child a {
-    border-color: var(--bone);
-    background: var(--bone);
-    color: #140f0a;
+    min-height: 44px;
+    text-decoration-color: #fff6;
   }
 
-  .hole {
-    display: none;
-  }
-
-  .enquiry {
-    max-width: 640px;
-    margin-top: 28px;
+  details {
+    margin-top: -22px;
   }
   summary {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--dust);
-    font-size: 0.9375rem;
+    color: var(--dim);
+    text-decoration: underline;
+    text-decoration-color: #fff6;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
     list-style: none;
     cursor: pointer;
   }
   summary::-webkit-details-marker {
     display: none;
   }
-  summary .link {
-    border-bottom-color: var(--rule);
-  }
-  summary:hover .link,
-  .enquiry[open] summary .link {
-    border-bottom-color: var(--disk);
-    color: var(--bone);
+  summary:hover,
+  [open] summary {
+    color: var(--star);
   }
   form {
-    padding-top: 18px;
-  }
-  .form-note {
-    color: var(--dust);
-    font-size: 0.9375rem;
-  }
-  .fields {
     display: grid;
-    gap: 22px 28px;
-    margin-top: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+    padding-top: 12px;
+  }
+  form > .fact,
+  .wide,
+  .status {
+    grid-column: 1 / -1;
   }
   label {
     display: block;
-    color: var(--bone-2);
-    font-size: 0.875rem;
+    color: var(--dim);
+    font-size: 15px;
   }
-  .opt {
-    color: var(--dust);
-  }
-  input,
-  select,
-  textarea {
+  .field > :is(input, select, textarea) {
     display: block;
     width: 100%;
     min-height: 48px;
-    padding: 10px 2px;
+    padding: 8px 0;
     border: 0;
     border-bottom: 1px solid var(--edge);
     border-radius: 0;
-    background: transparent;
-    color: var(--bone);
-    font: inherit;
-    font-weight: 300;
-    transition: border-color 0.3s;
+    background: none;
+    color: var(--star);
+    font: 400 18px/1.5 var(--font);
   }
-  textarea {
-    min-height: 120px;
-    resize: vertical;
-  }
-  select {
+  .field > select {
     appearance: none;
-    padding-right: 32px;
-    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position:
-      calc(100% - 12px) 50%,
-      calc(100% - 6px) 50%;
-    background-size: 6px 6px;
-    background-repeat: no-repeat;
+    padding-right: 24px;
+    background: linear-gradient(45deg, #0000 50%, var(--dim) 50%) calc(100% - 8px) 55% / 6px 6px no-repeat,
+      linear-gradient(135deg, var(--dim) 50%, #0000 50%) calc(100% - 2px) 55% / 6px 6px no-repeat;
   }
   option {
-    background: var(--deep);
-    color: var(--bone);
+    background: #000;
+    color: var(--star);
   }
-  input:hover,
-  select:hover,
-  textarea:hover {
-    border-bottom-color: var(--bone);
+  .field > textarea {
+    min-height: 118px;
+    resize: vertical;
   }
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid var(--disk);
-    outline-offset: 2px;
+  .field > :hover {
+    border-color: var(--star);
   }
-  [aria-invalid='true'] {
+  .field > :focus-visible {
+    border-color: var(--ice);
+    outline: 2px solid var(--ice);
+    outline-offset: 3px;
+  }
+  .field > [aria-invalid="true"] {
     border-bottom: 2px solid var(--error);
   }
   .err {
     margin-top: 8px;
     color: var(--error);
-    font-size: 0.875rem;
+    font-size: 15px;
   }
-  .err:empty {
-    display: none;
-  }
-  .send {
-    margin-top: 28px;
-    background: transparent;
-  }
-  .send[disabled] {
-    opacity: 0.6;
-    cursor: progress;
-  }
+  .err:empty,
   .status:empty {
     display: none;
   }
+  .btn {
+    justify-self: start;
+  }
+  .btn[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
   .status {
-    margin-top: 20px;
     padding: 14px 0;
-    border-block: 1px solid var(--disk);
+    border-block: 1px solid var(--rule);
   }
-  .status:focus {
-    outline: none;
-  }
-
-  @media (min-width: 720px) {
-    .contact {
-      min-height: calc(clamp(440px, 53vw, 760px) * 0.94);
-      padding-bottom: 80px;
-    }
-    i {
-      display: block;
-      font-style: italic;
-    }
-    .ways {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 32px clamp(40px, 5.5vw, 80px);
-      margin-top: 56px;
-    }
-    .label {
-      display: block;
-      margin-bottom: 10px;
-      color: var(--dust);
-      font-size: 0.875rem;
-    }
-    .prefix {
-      display: none;
-    }
-    .way a,
-    .way:first-child a {
-      display: inline-block;
-      min-height: 0;
-      padding: 0 0 6px;
-      border: 0;
-      border-bottom: 1px solid var(--disk);
-      border-radius: 0;
-      background: none;
-      color: var(--bone);
-      font-family: var(--font-display);
-      /* A sturdier cut, so the thin strokes of "+" and "@" survive at this size. */
-      font-variation-settings: "opsz" 24;
-      font-size: clamp(1.625rem, 2.4vw, 2.125rem);
-      line-height: 1.35;
-    }
-    .way a:hover {
-      color: var(--disk);
-    }
-    .enquiry {
-      margin-top: 40px;
-    }
-    .fields {
-      grid-template-columns: 1fr 1fr;
-    }
-    .field.wide {
-      grid-column: 1 / -1;
-    }
-
-    /* A square centred on the shadow, so the turn happens around the black hole itself. */
-    .hole {
-      --size: clamp(440px, 53vw, 760px);
-      position: absolute;
-      /* Never above the section, where its soft edge would be cut into a straight one. */
-      top: max(0px, calc(var(--top) + 250px - var(--size) / 2));
-      right: calc(var(--size) * -0.16);
-      display: block;
-      width: var(--size);
-      height: var(--size);
-      opacity: 0.45;
-      pointer-events: none;
-      mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    }
-    .spin {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      animation: turn 120s linear infinite;
-    }
-    .contact:not([data-motion='running']) .spin {
-      animation-play-state: paused;
-    }
-    .spin :global(img) {
-      position: absolute;
-      top: 1.84%;
-      left: -35.4%;
-      width: 171%;
-      max-width: none;
-      height: auto;
+  @media (max-width: 820px) {
+    .wrap {
+      --half: 195px;
     }
   }
-  @media (min-width: 1000px) {
-    .hole {
-      opacity: 0.9;
-    }
-  }
-  @keyframes turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spin {
-      animation: none;
-    }
-  }
-  @media print {
-    .hole {
-      display: none;
+  @media (max-width: 560px) {
+    form {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

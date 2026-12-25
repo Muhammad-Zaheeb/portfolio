@@ -41,15 +41,15 @@ screen for the whole home page and bends whatever is behind it.
 | `npm run build`   | Build the production site to `./dist/`      |
 | `npm run preview` | Preview the production build locally        |
 
-## Deploying: set `SITE_URL`
+## Publishing
 
-Set the `SITE_URL` environment variable to the production origin when you build, for example:
+Every push to `main` builds the site and publishes it to https://muhammad-zaheeb.github.io through GitHub
+Pages (`.github/workflows/deploy.yml`).
+
+The workflow sets `SITE_URL`, which is used for canonical links, `og:url`, absolute Open Graph image URLs,
+the sitemap, and the `Sitemap:` line in `robots.txt`. Without it the site still builds, but all of those are
+left out and the build prints a warning. If the address changes, change it in the workflow:
 
 ```sh
 SITE_URL=https://example.com npm run build
 ```
-
-It is used for canonical links, `og:url`, absolute Open Graph image URLs, the sitemap, and the
-`Sitemap:` line in `robots.txt`. If it is unset the site still builds, but all of those are left out
-and the build prints a warning. Set it in your host's project environment settings so production
-builds always have it.

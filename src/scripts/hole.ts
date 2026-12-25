@@ -90,7 +90,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 
 const SCREEN_FRAGMENT = `#version 300 es
 precision highp float;
-uniform vec2 R,C;uniform float S,EL,RO,T,DISK,D,TEXTY,TEXTA,STAR,ROUT;
+uniform vec2 R,C;uniform float S,EL,RO,T,DISK,D,TEXTY,TEXTA,TEXTB,STAR,ROUT;
 uniform sampler2D PATH,BEND,NOISE,SKY,TEXT;
 out vec4 o;
 ${VEIL}const float BC=${BC.toFixed(6)},BM=${BMAX}.;
@@ -100,9 +100,9 @@ vec3 heat(float t){
   vec3 c=mix(vec3(.2,.01,.004),vec3(1.,.22,.05),smoothstep(.2,.62,t));
   c=mix(c,vec3(1.,.7,.46),smoothstep(.6,.94,t));
   return mix(c,vec3(.62,.8,1.),smoothstep(.9,1.2,t));}
-vec3 world(vec2 P,float asp){
+vec3 world(vec2 P,vec2 uv,float asp){
   vec3 c=texture(SKY,P*.42).rgb*STAR;
-  if(TEXTA>0.){vec2 q=vec2(P.x/asp,P.y-TEXTY);float a=texture(TEXT,vec2(q.x*.5+.5,.5-q.y*.5)).a;
+  if(TEXTA>0.){vec2 t=mix(uv,P,TEXTB),q=vec2(t.x/asp,t.y-TEXTY);float a=texture(TEXT,vec2(q.x*.5+.5,.5-q.y*.5)).a;
     c=mix(c,vec3(.93,.95,.985),a*TEXTA);}
   return c;}
 void main(){
@@ -112,7 +112,7 @@ void main(){
   float a=b>BC?bendOf(max(b,BC+1e-4)):9.;
   float ca=cos(min(a,1.5));float hit=a<1.45?1.:0.;
   vec2 P=C+S*e*clamp((b-D*sin(min(a,1.5)))/max(ca,.05),-60.,400.);
-  vec3 bg=world(P,asp)*hit;
+  vec3 bg=world(P,uv,asp)*hit;
   vec3 col=vec3(0);float left=1.;
   if(b<BM&&DISK>0.){
     float sr=sin(RO),cr=cos(RO),se=sin(EL),ce=cos(EL);
@@ -179,16 +179,17 @@ export interface Scene {
   rout: number;
   /** Distance to the sky behind, which sets how strongly it is bent. */
   lens: number;
-  /** Vertical shift and opacity of the name. */
+  /** Vertical shift and opacity of the name, and how much of the bending it takes: 0 is straight. */
   textY: number;
   textA: number;
+  textB: number;
   veils: Veil[];
 }
 
 /** A quiet scene to build on: the hole alone, with nothing behind it. */
 export const EMPTY: Scene = {
   x: 0, y: 0, s: 0.1, el: 0.17, ro: -0.22, t: 0, disk: 1, star: 0, rout: 11, lens: 10,
-  textY: 0, textA: 0, veils: [],
+  textY: 0, textA: 0, textB: 1, veils: [],
 };
 
 /** Gas: noise stretched along the direction it orbits. */
@@ -358,7 +359,7 @@ export function makeHole(canvas: HTMLCanvasElement) {
       gl.uniform2f(u.R, canvas.width, canvas.height);
       gl.uniform2f(u.C, s.x, s.y);
       setFloats(u, {
-        S: s.s, EL: s.el, RO: s.ro, T: s.t, DISK: s.disk, D: s.lens, TEXTY: s.textY, TEXTA: s.textA,
+        S: s.s, EL: s.el, RO: s.ro, T: s.t, DISK: s.disk, D: s.lens, TEXTY: s.textY, TEXTA: s.textA, TEXTB: s.textB,
         STAR: s.star, ROUT: s.rout,
       });
       setVeils(u, s.veils);

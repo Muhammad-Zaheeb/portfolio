@@ -1,7 +1,8 @@
 # Portfolio
 
 Static portfolio site for Muhammad Zaheeb, built with Astro and TypeScript. On a
-computer, a live black hole beside the name bends it. Phones get a still picture, so the page stays fast.
+computer, a live black hole sits beside the name and can be dragged through it. Phones get a still picture, so
+the page stays fast.
 
 ## Where things live
 
@@ -25,7 +26,7 @@ computer, a live black hole beside the name bends it. Phones get a still picture
   stops when it is off screen or the tab is hidden.
 - The `gl` class on `<html>`, set in `src/layouts/Layout.astro`, turns it on for screens wider than 820px with a
   mouse and WebGL2. Everything else shows a still (`src/assets/hole.jpg`) and never downloads the renderer.
-- The name is drawn on the canvas so it can be bent. The real heading stays in the page for screen readers and
+- The name is drawn on the canvas so it can be bent. It is straight until the hole is dragged. The real heading stays in the page for screen readers and
   search.
 - With reduced motion the gas does not turn.
 - `src/assets/hero.jpg`, used for the home share card, is a screenshot of the hero's canvas. Retake it if the

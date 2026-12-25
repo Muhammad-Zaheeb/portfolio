@@ -29,7 +29,7 @@ export function startSky(canvas: HTMLCanvasElement) {
   let W = 0;
   let H = 0;
   let quality = Math.min(devicePixelRatio || 1, 1.5);
-  const home = { x: 0, y: 0 };
+  const home = { x: 0, y: 0, s: 0.086 };
   const pull = { x: 0, y: 0 };
   let veil = [0, 0, 0, 0];
 
@@ -70,8 +70,10 @@ export function startSky(canvas: HTMLCanvasElement) {
     hole.setName(sheet);
 
     const width = ctx.measureText(last).width + (native ? 0 : tracking * last.length);
-    home.x = X((pad + width + size * 1.75) / W);
-    home.y = Y((top + size * 1.02) / H);
+    home.x = X((pad + width + size * 1.9) / W);
+    home.y = Y((top + size * 1.32) / H);
+    // The disk reaches about ten radii out, so this keeps it clear of the letters.
+    home.s = Math.min(0.086, (size * 0.36) / H);
 
     // Text beside the page edge shades everything out to that edge, rather than leaving a bright strip.
     const box = intro.getBoundingClientRect();
@@ -91,17 +93,21 @@ export function startSky(canvas: HTMLCanvasElement) {
   let seen = 0;
   let slow = 0;
 
-  const draw = () =>
+  const draw = () => {
+    // How far the hole has been dragged from its place: the name is straight, and nothing is dimmed, until it moves.
+    const away = Math.min(1, Math.hypot(pull.x, pull.y) / 0.35);
     hole?.draw({
       ...EMPTY,
       x: home.x + pull.x,
       y: home.y + pull.y,
-      s: 0.086,
+      s: home.s,
       star: 1,
       t: clock,
       textA: 1,
-      veils: [{ rect: veil, cap: 0.04 }],
+      textB: away,
+      veils: away > 0.01 ? [{ rect: veil, cap: 0.04 ** away }] : [],
     });
+  };
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);

@@ -6,11 +6,12 @@ const [first, last] = site.name.split(' ');
 ---
 
 <section id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
   {/* Stands in for the live hole. Browsers that draw it never download this. */}
   <Image src={still} alt="" class="still" widths={[800, 1500]} sizes="(max-width: 820px) 160vw, 64vw" format="webp" loading="lazy" />
   {/* The visible name is drawn into the sky so it can be bent. This one is for readers, search and browsers without WebGL2. */}
   <h1>{first}<br />{last}</h1>
-  <div class="intro" data-veil>
+  <div class="intro">
     <p>{site.intro}</p>
     <p class="go"><a class="btn" href="#work">See the work</a><a class="btn line" href="#contact">Get a quote</a></p>
   </div>
@@ -24,10 +25,24 @@ const [first, last] = site.name.split(' ');
     min-height: 560px;
     /* The still hole runs off the right edge. */
     overflow-x: clip;
-    touch-action: pan-y;
+  }
+  #sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    /* Melts into the page as it scrolls away. */
+    -webkit-mask: linear-gradient(#000 82%, #0000);
+    mask: linear-gradient(#000 82%, #0000);
+  }
+  :global(html:not(.gl)) #sky {
+    display: none;
   }
   :global(.gl) #top {
     cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
   }
   :global(.gl) #top.held {
     cursor: grabbing;
@@ -48,6 +63,8 @@ const [first, last] = site.name.split(' ');
     width: 64vw;
     height: auto;
     transform: translateY(-50%);
+    -webkit-mask: linear-gradient(#0000, #000 16% 84%, #0000);
+    mask: linear-gradient(#0000, #000 16% 84%, #0000);
   }
   :global(.gl) .still {
     display: none;
@@ -67,6 +84,8 @@ const [first, last] = site.name.split(' ');
     width: min(31rem, 100% - var(--pad) * 2);
     display: grid;
     gap: 22px;
+    -webkit-user-select: text;
+    user-select: text;
     cursor: auto;
   }
   .intro p:first-child {

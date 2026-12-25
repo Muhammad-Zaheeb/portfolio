@@ -1,24 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-import still from '../assets/hole.jpg';
 import { projectImages, widthsFor } from '../data/images';
 import { projects } from '../data/site';
 ---
 
 {
   projects.map((p, i) => {
-    // The first project is the black hole itself, so it needs no screenshot.
-    const live = p.slug === 'event-horizon';
     const image = projectImages[p.slug];
     return (
-      <section id={i === 0 ? 'work' : undefined} class:list={['shot', { horizon: live }]} aria-labelledby={`${p.slug}-title`}>
-        <div class="pin">
-          {live ? (
-            <Image src={still} alt="" class="still" widths={[800, 1500]} sizes="(max-width: 820px) 100vw, 60vw" format="webp" loading="lazy" />
-          ) : (
-            <Image src={image} alt={p.imageAlt} widths={widthsFor(image)} sizes="(max-width: 820px) 92vw, 55vw" format="webp" quality={84} loading="eager" fetchpriority="low" />
-          )}
-          <article data-veil>
+      <section id={i === 0 ? 'work' : undefined} class="shot" aria-labelledby={`${p.slug}-title`}>
+        <div class="wrap pin">
+          <Image src={image} alt={p.imageAlt} widths={widthsFor(image)} sizes="(max-width: 820px) 92vw, 55vw" format="webp" quality={84} loading="lazy" />
+          <article>
             <h2 id={`${p.slug}-title`}>{p.title}</h2>
             <p>{p.home.text}</p>
             <p class="fact">{p.home.fact}</p>
@@ -40,25 +33,16 @@ import { projects } from '../data/site';
 }
 
 <style>
-  .shot {
-    height: 165vh;
-    height: 165lvh;
-  }
   .pin {
-    position: sticky;
-    top: 0;
     display: flex;
     align-items: center;
-    height: 100svh;
-    padding-inline: var(--pad);
+    min-height: 76svh;
+    padding-block: 9vh;
   }
   article {
     display: grid;
     gap: 18px;
     width: min(33%, 430px);
-  }
-  .horizon article {
-    width: min(38%, 480px);
   }
   .pin > :global(img) {
     order: 2;
@@ -66,45 +50,20 @@ import { projects } from '../data/site';
     height: auto;
     margin-left: auto;
   }
-  /* The sky draws the screenshots. These stay as its source, and for screen readers. */
-  :global(.gl) .pin > :global(img) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-
-  /* Without the sky there is nothing to scroll through, so each project is an ordinary block. */
-  :global(html:not(.gl)) .shot {
-    height: auto;
-  }
-  :global(html:not(.gl)) .pin {
-    position: static;
-    height: auto;
-    min-height: 76svh;
-    padding-block: 9vh;
-  }
-  :global(.gl) .pin > :global(.still) {
-    display: none;
-  }
 
   @media (max-width: 820px) {
-    :global(html:not(.gl)) .pin {
+    .pin {
       flex-direction: column;
       align-items: stretch;
-      gap: 28px;
+      gap: 24px;
       min-height: 0;
+      padding-block: 44px;
     }
     .pin > :global(img) {
       order: 0;
       width: 100%;
     }
-    .pin {
-      align-items: flex-end;
-      padding-bottom: max(28px, 4vh);
-    }
-    article,
-    .horizon article {
+    article {
       width: 100%;
       gap: 12px;
     }

@@ -1,5 +1,3 @@
-import { startSky } from './sky';
-
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const findAll = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
 const root = document.documentElement;
@@ -52,15 +50,8 @@ const choose = () => {
 findAll('[name=tier]').forEach((tier) => tier.addEventListener('change', choose));
 choose();
 
-/* ---- the sky, and the survey answers that light its points ---- */
+/* ---- the live black hole, only where the page has decided to show one ---- */
 
-const sky = startSky(find<HTMLCanvasElement>('#sky'));
-if (!sky) root.classList.remove('gl');
-
-const answers = findAll<HTMLButtonElement>('.picks button');
-const light = (chosen: HTMLButtonElement) => {
-  answers.forEach((a) => a.setAttribute('aria-pressed', String(a === chosen)));
-  sky?.light(Number(chosen.dataset.count));
-};
-answers.forEach((a) => a.addEventListener('click', () => light(a)));
-light(answers.find((a) => a.getAttribute('aria-pressed') === 'true') ?? answers[0]);
+if (root.classList.contains('gl')) {
+  import('./sky').then(({ startSky }) => startSky(find<HTMLCanvasElement>('#sky'))).catch(() => root.classList.remove('gl'));
+}

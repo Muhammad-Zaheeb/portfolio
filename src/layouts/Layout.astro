@@ -66,13 +66,13 @@ const ogImage = abs(`/og/${og}.jpg`);
 
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     {
-      /* Assume the sky will work, so the plain version never flashes. The page script, or its failure to load, corrects this. */
+      /* The live hole is for computers. Phones and tablets get a still picture and never download its code. If it can't run, the page script removes the class. */
     }
     <script is:inline>
       {
         const root = document.documentElement;
         root.classList.add('js');
-        if (window.WebGL2RenderingContext) root.classList.add('gl');
+        if (window.WebGL2RenderingContext && matchMedia('(min-width: 821px) and (hover: hover) and (pointer: fine)').matches) root.classList.add('gl');
         addEventListener('error', (e) => e.target.tagName === 'SCRIPT' && root.classList.remove('gl'), true);
       }
     </script>

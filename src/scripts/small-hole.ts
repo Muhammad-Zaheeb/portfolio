@@ -1,11 +1,11 @@
-import { EMPTY, makeHole } from './hole';
 import { whileVisible } from './while-visible';
 
-/** A small, calm black hole for the inner pages. It only runs while it can be seen. */
+/** A small, calm black hole for the inner pages. It only runs while it can be seen. Phones show a still picture. */
 const canvas = document.querySelector<HTMLCanvasElement>('[data-hole]');
 const root = document.documentElement;
 
-if (canvas) {
+async function start(canvas: HTMLCanvasElement) {
+  const { EMPTY, makeHole } = await import('./hole');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const make = () => {
     try {
@@ -38,12 +38,12 @@ if (canvas) {
     raf = 0;
   };
   let visible = false;
-  const start = () => {
+  const run = () => {
     if (visible && !raf && !still.matches) raf = requestAnimationFrame(frame);
   };
 
-  whileVisible(canvas, () => { visible = true; start(); }, () => { visible = false; stop(); });
-  still.addEventListener('change', () => (still.matches ? stop() : start()));
+  whileVisible(canvas, () => { visible = true; run(); }, () => { visible = false; stop(); });
+  still.addEventListener('change', () => (still.matches ? stop() : run()));
   new ResizeObserver(draw).observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -56,3 +56,5 @@ if (canvas) {
     draw();
   });
 }
+
+if (canvas && root.classList.contains('gl')) start(canvas).catch(() => root.classList.remove('gl'));

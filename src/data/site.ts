@@ -220,7 +220,6 @@ export const editor = {
 };
 
 export const research = {
-  /** Every student is one point in orbit around the black hole. */
   students: 107,
   answers: [
     { percent: 49, text: 'trusted the code a lot or completely' },

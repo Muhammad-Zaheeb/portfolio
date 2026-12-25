@@ -17,9 +17,6 @@ const NA = 1024;
 const FMAX = 3 * Math.PI;
 
 const MAX_VEILS = 10;
-/** Points in orbit: one for each student in the survey. */
-const POINTS = 107;
-
 /** Along a ray, u = 1/r obeys u'' = -u + 1.5 u². */
 const bendRate = (u: number) => -u + 1.5 * u * u;
 
@@ -93,9 +90,8 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 
 const SCREEN_FRAGMENT = `#version 300 es
 precision highp float;
-uniform vec2 R,C;uniform float S,EL,RO,T,DISK,D,TEXTY,TEXTA,WIPE,STAR,ROUT;
-uniform vec4 RA,RB;uniform vec2 IA;
-uniform sampler2D PATH,BEND,NOISE,SKY,TEXT,A,B;
+uniform vec2 R,C;uniform float S,EL,RO,T,DISK,D,TEXTY,TEXTA,STAR,ROUT;
+uniform sampler2D PATH,BEND,NOISE,SKY,TEXT;
 out vec4 o;
 ${VEIL}const float BC=${BC.toFixed(6)},BM=${BMAX}.;
 float row(float b){float t=b<BC?.3*(1.-sqrt(1.-b/BC)):.3+.7*pow((b-BC)/(BM-BC),1./3.);return(t*${NB - 1}.+.5)/${NB}.;}
@@ -104,16 +100,10 @@ vec3 heat(float t){
   vec3 c=mix(vec3(.2,.01,.004),vec3(1.,.22,.05),smoothstep(.2,.62,t));
   c=mix(c,vec3(1.,.7,.46),smoothstep(.6,.94,t));
   return mix(c,vec3(.62,.8,1.),smoothstep(.9,1.2,t));}
-vec4 pic(sampler2D s,vec4 r,vec2 P){
-  vec2 q=(P-r.xy)/r.zw;vec2 w=fwidth(q)+1e-5;
-  vec2 m=smoothstep(1.+w,1.-w,abs(q));
-  return vec4(texture(s,vec2(q.x*.5+.5,.5-q.y*.5)).rgb,m.x*m.y);}
 vec3 world(vec2 P,float asp){
   vec3 c=texture(SKY,P*.42).rgb*STAR;
   if(TEXTA>0.){vec2 q=vec2(P.x/asp,P.y-TEXTY);float a=texture(TEXT,vec2(q.x*.5+.5,.5-q.y*.5)).a;
     c=mix(c,vec3(.93,.95,.985),a*TEXTA);}
-  vec4 a=pic(A,RA,P),b=pic(B,RB,P);float k=smoothstep(-.003,.003,P.y-WIPE);
-  c=mix(c,a.rgb,a.a*IA.x*k);c=mix(c,b.rgb,b.a*IA.y*(1.-k));
   return c;}
 void main(){
   float asp=R.x/R.y;vec2 uv=(gl_FragCoord.xy/R*2.-1.)*vec2(asp,1.);
@@ -165,33 +155,6 @@ void main(){
   float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   o=vec4(col+(d-.5)/255.,1);}`;
 
-const POINT_VERTEX = `#version 300 es
-precision highp float;
-in vec4 a;uniform vec2 C;uniform float S,EL,RO,T,ASP,PX,PICK,SHOW;out float hl;out float vis;
-${VEIL}void main(){
-  float r=a.x,ph=a.y+T*sqrt(.5/(r*r*r))*3.2,el=EL+a.z;
-  float sr=sin(RO),cr=cos(RO),se=sin(el),ce=cos(el);
-  vec3 n=vec3(-sr*ce,cr*ce,se),x1=vec3(cr,sr,0),x2=cross(n,x1);
-  vec3 X=r*(cos(ph)*x1+sin(ph)*x2);
-  float b=length(X.xy);vec2 e=X.xy/max(b,1e-3);
-  if(X.z<0.)b=(b+sqrt(b*b-8.*X.z))*.5;        // light from behind bends around
-  vis=SHOW;hl=clamp((PICK-a.w)*.6+.5,0.,1.);
-  vec2 at=C+S*e*b;
-  for(int i=0;i<VN;i++)vis*=1.-.85*under(i,at);
-  gl_Position=vec4(at/vec2(ASP,1.),0,1);
-  gl_PointSize=PX*mix(5.,10.,hl)*(1.+.25*X.z/r);}`;
-
-const POINT_FRAGMENT = `#version 300 es
-precision highp float;in float hl;in float vis;out vec4 o;
-void main(){float d=length(gl_PointCoord-.5)*2.;float m=smoothstep(1.,.72,d);
-o=vec4(mix(vec3(.6,.66,.76),vec3(1.,.54,.3),hl),1.)*m*vis*mix(.75,1.,hl);}`;
-
-export interface Picture {
-  tex: WebGLTexture;
-  /** Centre x, centre y, half width, half height, in sky units. */
-  rect: number[];
-}
-
 /** A block of text the light must not wash out, as centre and half size, with its brightness cap. */
 export interface Veil {
   rect: number[];
@@ -207,7 +170,7 @@ export interface Scene {
   /** Tilt of the disk towards the viewer, and its roll. */
   el: number;
   ro: number;
-  /** Clock that turns the gas and the orbiting points. */
+  /** Clock that turns the gas. */
   t: number;
   /** Brightness of the disk and of the stars. */
   disk: number;
@@ -219,21 +182,13 @@ export interface Scene {
   /** Vertical shift and opacity of the name. */
   textY: number;
   textA: number;
-  /** Screenshot above the wipe line, screenshot below it, and the line itself. */
-  a: Picture | null;
-  b: Picture | null;
-  wipe: number;
-  /** Opacity of the orbiting points, how many are lit, and their size. */
-  orbit: number;
-  pick: number;
-  px: number;
   veils: Veil[];
 }
 
 /** A quiet scene to build on: the hole alone, with nothing behind it. */
 export const EMPTY: Scene = {
   x: 0, y: 0, s: 0.1, el: 0.17, ro: -0.22, t: 0, disk: 1, star: 0, rout: 11, lens: 10,
-  textY: 0, textA: 0, a: null, b: null, wipe: -2, orbit: 0, pick: 0, px: 1, veils: [],
+  textY: 0, textA: 0, veils: [],
 };
 
 /** Gas: noise stretched along the direction it orbits. */
@@ -312,7 +267,6 @@ export function makeHole(canvas: HTMLCanvasElement) {
     return { p, uniforms };
   };
   const screen = program(SCREEN_VERTEX, SCREEN_FRAGMENT);
-  const points = program(POINT_VERTEX, POINT_FRAGMENT);
 
   const texture = (filter: number, wrap: number) => {
     const t = gl.createTexture();
@@ -347,7 +301,7 @@ export function makeHole(canvas: HTMLCanvasElement) {
   let nameTexture = blank;
 
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const upload = (source: HTMLImageElement | HTMLCanvasElement, old?: WebGLTexture | null) => {
+  const upload = (source: HTMLCanvasElement, old?: WebGLTexture | null) => {
     if (old) gl.deleteTexture(old);
     const t = texture(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -368,13 +322,6 @@ export function makeHole(canvas: HTMLCanvasElement) {
   };
   // One triangle that covers the screen.
   const cover = attribute(screen.p, 'p', 2, new Float32Array([-1, -1, 3, -1, -1, 3]));
-  // Each point: radius, angle, tilt, and its place in the order they light up.
-  const order = Array.from({ length: POINTS }, (_, i) => i).sort(() => Math.random() - 0.5);
-  const orbits = new Float32Array(
-    order.flatMap((rank, i) => [8.6 + 7.2 * Math.sqrt((i + 0.5) / POINTS), i * 2.39996, (Math.random() - 0.5) * 0.12, rank]),
-  );
-  const orbit = attribute(points.p, 'a', 4, orbits);
-
   const setVeils = (uniforms: typeof screen.uniforms, veils: Veil[]) => {
     const shown = veils.slice(0, MAX_VEILS);
     gl.uniform1i(uniforms.VN, shown.length);
@@ -387,7 +334,6 @@ export function makeHole(canvas: HTMLCanvasElement) {
   };
 
   return {
-    upload,
     setName(source: HTMLCanvasElement) {
       nameTexture = upload(source, nameTexture === blank ? null : nameTexture);
     },
@@ -402,7 +348,7 @@ export function makeHole(canvas: HTMLCanvasElement) {
       gl.useProgram(screen.p);
       gl.bindVertexArray(cover);
       gl.disable(gl.BLEND);
-      const textures = { PATH, BEND, NOISE, SKY, TEXT: nameTexture, A: s.a?.tex ?? blank, B: s.b?.tex ?? blank };
+      const textures = { PATH, BEND, NOISE, SKY, TEXT: nameTexture };
       Object.entries(textures).forEach(([name, t], i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, t);
@@ -413,25 +359,10 @@ export function makeHole(canvas: HTMLCanvasElement) {
       gl.uniform2f(u.C, s.x, s.y);
       setFloats(u, {
         S: s.s, EL: s.el, RO: s.ro, T: s.t, DISK: s.disk, D: s.lens, TEXTY: s.textY, TEXTA: s.textA,
-        WIPE: s.wipe, STAR: s.star, ROUT: s.rout,
+        STAR: s.star, ROUT: s.rout,
       });
-      gl.uniform4fv(u.RA, s.a?.rect ?? [0, 0, 1, 1]);
-      gl.uniform4fv(u.RB, s.b?.rect ?? [0, 0, 1, 1]);
-      gl.uniform2f(u.IA, s.a ? 1 : 0, s.b ? 1 : 0);
       setVeils(u, s.veils);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      if (s.orbit <= 0.01) return;
-      gl.useProgram(points.p);
-      gl.bindVertexArray(orbit);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform2f(points.uniforms.C, s.x, s.y);
-      setFloats(points.uniforms, {
-        S: s.s, EL: s.el, RO: s.ro, T: s.t, ASP: canvas.width / canvas.height, PX: s.px, PICK: s.pick, SHOW: s.orbit,
-      });
-      setVeils(points.uniforms, s.veils);
-      gl.drawArrays(gl.POINTS, 0, POINTS);
     },
   };
 }

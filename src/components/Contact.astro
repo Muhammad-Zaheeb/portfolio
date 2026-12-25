@@ -5,11 +5,10 @@ const featured = services.find((s) => s.featured) ?? services[0];
 const need = featured.title.toLowerCase();
 ---
 
-{/* Tall, so there is room to fall in. The link lands on the words, at the bottom of the fall. */}
-<section class="fall" aria-labelledby="contact-title">
+<section aria-labelledby="contact-title">
   <div class="wrap" id="contact">
-    <h2 id="contact-title" data-veil=".13">Tell me what you need</h2>
-    <div class="ways" data-veil>
+    <h2 id="contact-title">Tell me what you need</h2>
+    <div class="ways">
       <p class="draft" id="draft">{draft.before}<em>{need}</em>{draft.after}</p>
       <p class="go"><a class="btn" id="wa" href={whatsappLink(draft.before + need + draft.after)}>Send it on WhatsApp</a></p>
       <p class="direct"><a href={`tel:+${site.whatsappNumber}`}>{site.whatsappDisplay}</a><a href={mailUrl}>{site.email}</a></p>
@@ -68,12 +67,6 @@ const need = featured.title.toLowerCase();
 </script>
 
 <style>
-  .fall {
-    padding-top: 110vh;
-  }
-  :global(html:not(.gl)) .fall {
-    padding-top: 0;
-  }
   /* Centred on the screen by padding, so nothing above the enquiry form moves when it opens. */
   .wrap {
     --half: 246px;

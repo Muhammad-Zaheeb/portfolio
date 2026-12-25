@@ -4,11 +4,11 @@ import { editor } from '../data/site';
 
 <section id="editor" aria-labelledby="editor-title">
   <div class="wrap">
-    <div data-veil>
+    <div>
       <h2 id="editor-title">{editor.title}</h2>
       <p>{editor.text}</p>
     </div>
-    <div data-veil>
+    <div>
       <label for="line">Your line</label>
       <input id="line" maxlength="22" autocomplete="off" spellcheck="false" value={editor.sample} />
       <ol id="nodes" aria-hidden="true">{[...editor.sample].map((c) => <li><span>{c === ' ' ? '\u00a0' : c}</span></li>)}</ol>
@@ -19,7 +19,7 @@ import { editor } from '../data/site';
 
 <style>
   section {
-    padding-block: 22vh;
+    padding-block: 16vh;
   }
   .wrap {
     display: grid;
@@ -93,7 +93,7 @@ import { editor } from '../data/site';
   }
   @media (max-width: 820px) {
     section {
-      padding-block: 16vh;
+      padding-block: 10vh;
     }
     .wrap {
       grid-template-columns: minmax(0, 1fr);

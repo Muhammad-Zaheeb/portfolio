@@ -1,7 +1,7 @@
 # Portfolio
 
-Static portfolio site for Muhammad Zaheeb, built with Astro and TypeScript. A live black hole stays on
-screen for the whole home page and bends whatever is behind it.
+Static portfolio site for Muhammad Zaheeb, built with Astro and TypeScript. On a
+computer, a live black hole beside the name bends it. Phones get a still picture, so the page stays fast.
 
 ## Where things live
 
@@ -12,25 +12,24 @@ screen for the whole home page and bends whatever is behind it.
 | `src/styles/global.css`    | Colour and type tokens (Archivo, self-hosted) and shared styles      |
 | `src/components/`          | One component per section of the home page                           |
 | `src/scripts/hole.ts`      | The black hole: light-path tables, shaders and the renderer          |
-| `src/scripts/sky.ts`       | Home page scene: where the hole is at each scroll position           |
-| `src/scripts/home.ts`      | Text editor, survey answers and the message built from a price       |
+| `src/scripts/sky.ts`       | Home page hero: the name, the hole and dragging it                   |
+| `src/scripts/home.ts`      | Text editor and the message built from a price                       |
 | `src/scripts/small-hole.ts`| The small hole on case studies and the 404 page                      |
 | `src/scripts/enquiry.ts`   | Enquiry form checks and sending                                      |
 | `src/pages/work/`          | Case study pages                                                     |
 | `src/pages/og/`            | Social preview images, drawn at build time                           |
 
-## How the sky behaves
+## How the black hole behaves
 
-- The name and the project screenshots are drawn on the canvas so they can be bent. The real heading and
-  images stay in the page for screen readers and search.
-- Without WebGL2 or JavaScript, the page falls back to ordinary blocks and a still of the hole
-  (`src/assets/hole.jpg`). The `gl` class on `<html>` switches between the two.
-- With reduced motion, the scene changes only while scrolling. It stops when the tab is hidden, idles at
-  half speed, and lowers its resolution if the machine falls behind.
-- Add `data-veil` to a block of text that the disk can pass behind. The light is held down under it so the
-  text keeps its contrast.
-- `src/assets/hero.jpg`, used for the home share card, is a screenshot of the hero's canvas. Retake it if
-  the hero changes.
+- It stays in the hero and scrolls away with the page. Only its gas turns, at about 30 frames a second, and it
+  stops when it is off screen or the tab is hidden.
+- The `gl` class on `<html>`, set in `src/layouts/Layout.astro`, turns it on for screens wider than 820px with a
+  mouse and WebGL2. Everything else shows a still (`src/assets/hole.jpg`) and never downloads the renderer.
+- The name is drawn on the canvas so it can be bent. The real heading stays in the page for screen readers and
+  search.
+- With reduced motion the gas does not turn.
+- `src/assets/hero.jpg`, used for the home share card, is a screenshot of the hero's canvas. Retake it if the
+  hero changes.
 
 ## Commands
 

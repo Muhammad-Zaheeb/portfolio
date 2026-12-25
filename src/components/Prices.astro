@@ -4,7 +4,7 @@ import { extraCosts, services, terms } from '../data/site';
 
 <section id="prices" aria-labelledby="prices-title">
   <div class="wrap">
-    <div data-veil>
+    <div>
       <h2 id="prices-title">What it costs</h2>
       <fieldset>
         <legend><span class="scripted">Choose one and I'll start the message for you</span></legend>
@@ -23,7 +23,7 @@ import { extraCosts, services, terms } from '../data/site';
         }
       </fieldset>
     </div>
-    <div data-veil>
+    <div>
       <p class="fact">These are starting prices. You get a fixed one in writing before I begin.</p>
       <ul>
         {
@@ -42,9 +42,6 @@ import { extraCosts, services, terms } from '../data/site';
 
 <style>
   section {
-    padding-block: 64vh 16vh;
-  }
-  :global(html:not(.gl)) section {
     padding-block: 18vh 10vh;
   }
   fieldset {
@@ -126,9 +123,6 @@ import { extraCosts, services, terms } from '../data/site';
     margin-bottom: 4px;
   }
   @media (max-width: 820px) {
-    section {
-      padding-block: 38vh 12vh;
-    }
     label {
       grid-template-columns: minmax(0, 1fr) auto;
     }
